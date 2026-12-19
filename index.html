@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Original888 — Virtual Exchange</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .odd-back { background: #72bbef; color: #0f172a; }
+    .odd-back:hover { background: #56aae8; }
+    .odd-lay { background: #faa9ba; color: #0f172a; }
+    .odd-lay:hover { background: #f48da4; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen pb-24">
+  <!-- Top Header -->
+  <header class="bg-[#111315] text-white sticky top-0 z-40 border-b border-amber-500/30">
+    <div class="max-w-6xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+      <button onclick="switchView('home')" class="flex items-center gap-2 text-left">
+        <span class="bg-amber-400 text-slate-950 font-black px-2 py-0.5 rounded text-xs">888</span>
+        <div>
+          <div class="text-sm font-black tracking-wide leading-none text-amber-300">ORIGINAL888</div>
+          <div class="text-[9px] text-slate-400 tracking-wider">VIRTUAL EXCHANGE</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="openProfileDrawer()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg px-2.5 py-1 text-right">
+          <div class="text-[10px] text-amber-300 font-bold leading-none">Bal: <span id="balanceDisplay">0.00</span></div>
+          <div class="text-[9px] text-slate-400 leading-tight">Exp: <span id="expDisplay">0.00</span></div>
+        </button>
+        <button id="authBtn" onclick="handleAuthClick()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] px-2.5 py-1.5 rounded-lg">
+          Login
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Deposit / Withdraw Row -->
+    <div class="bg-[#1b1f24] border-t border-slate-800">
+      <div class="max-w-6xl mx-auto px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+        <div class="flex items-center gap-1.5 truncate">
+          <span id="currentUserBadge" class="bg-amber-500/20 text-amber-300 font-bold px-2 py-0.5 rounded">Guest</span>
+          <span class="text-slate-400 truncate">Virtual Coins Only • Agent Approval Required</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openDepositModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-2.5 py-1 rounded">Deposit</button>
+          <button onclick="openWithdrawModal()" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-2.5 py-1 rounded">Withdraw</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Tabs -->
+    <nav class="bg-[#b91c1c] text-white overflow-x-auto no-scrollbar">
+      <div class="max-w-6xl mx-auto px-2 flex items-center gap-1 text-xs font-extrabold uppercase">
+        <button onclick="switchView('home')" class="px-3 py-2 whitespace-nowrap hover:bg-black/20">Sports</button>
+        <button onclick="switchView('casino')" class="px-3 py-2 whitespace-nowrap hover:bg-black/20">Casino</button>
+        <button onclick="switchView('history')" class="px-3 py-2 whitespace-nowrap hover:bg-black/20">History</button>
+        <button id="navPanelBtn" onclick="switchView('panel')" class="hidden px-3 py-2 whitespace-nowrap bg-amber-400 text-slate-950 rounded-t">Panel</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto p-3 space-y-4">
+    <!-- Sports Exchange View -->
+    <section id="viewHome" class="space-y-3">
+      <div class="bg-[#1d4ed8] text-white rounded-xl p-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button onclick="setSportFilter('All')" class="sport-pill bg-white text-slate-900 font-extrabold text-[11px] px-3 py-1 rounded-lg">All</button>
+        <button onclick="setSportFilter('Cricket')" class="sport-pill bg-blue-900/60 hover:bg-blue-900 font-bold text-[11px] px-3 py-1 rounded-lg">Cricket</button>
+        <button onclick="setSportFilter('Football')" class="sport-pill bg-blue-900/60 hover:bg-blue-900 font-bold text-[11px] px-3 py-1 rounded-lg">Football</button>
+        <button onclick="setSportFilter('Tennis')" class="sport-pill bg-blue-900/60 hover:bg-blue-900 font-bold text-[11px] px-3 py-1 rounded-lg">Tennis</button>
+        <button onclick="setSportFilter('Table Tennis')" class="sport-pill bg-blue-900/60 hover:bg-blue-900 font-bold text-[11px] px-3 py-1 rounded-lg">Table Tennis</button>
+      </div>
+
+      <div class="bg-white rounded-xl shadow border border-slate-200 overflow-hidden">
+        <div class="bg-slate-900 text-white px-3 py-2 flex items-center justify-between text-xs font-bold">
+          <span>Scheduled & Live Matches</span>
+          <span class="text-amber-300">1 / X / 2 Back</span>
+        </div>
+        <div id="matchesList" class="divide-y divide-slate-200"></div>
+      </div>
+    </section>
+
+    <!-- Match Detail View -->
+    <section id="viewMatchDetail" class="hidden space-y-3">
+      <button onclick="switchView('home')" class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg">← Back to Matches</button>
+      <div id="matchDetailCard" class="bg-white rounded-xl p-4 shadow border border-slate-200"></div>
+    </section>
+
+    <!-- Casino View -->
+    <section id="viewCasino" class="hidden space-y-3">
+      <div class="bg-white rounded-xl p-4 shadow border border-slate-200">
+        <h2 class="text-base font-black mb-3">Casino & Card Lobby</h2>
+        <div id="casinoGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- History & Ledger View -->
+    <section id="viewHistory" class="hidden space-y-3">
+      <div class="bg-white rounded-xl p-4 shadow border border-slate-200">
+        <h2 class="text-base font-black mb-2">My Prediction History</h2>
+        <div id="historyList" class="text-xs text-slate-600 space-y-1.5"></div>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow border border-slate-200">
+        <h2 class="text-base font-black mb-2">My Coin & Approval Ledger</h2>
+        <div id="ledgerList" class="text-xs text-slate-600 space-y-1.5"></div>
+      </div>
+    </section>
+
+    <!-- Agent / Admin Panel -->
+    <section id="viewPanel" class="hidden space-y-3">
+      <div class="bg-white rounded-xl p-4 shadow border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="panelHeading" class="text-base font-black">Panel</h2>
+          <span id="panelPoolInfo" class="text-xs font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded"></span>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-2">
+          <input id="newUserId" placeholder="New ID (e.g. user02)" class="border rounded-lg px-3 py-2 text-xs" />
+          <input id="newUserPass" placeholder="Password" class="border rounded-lg px-3 py-2 text-xs" />
+          <button onclick="createAccountFromPanel()" class="bg-slate-900 text-white font-bold text-xs rounded-lg px-3 py-2">Create ID (0.00 Coins)</button>
+        </div>
+
+        <div class="grid sm:grid-cols-4 gap-2">
+          <select id="targetAccountSelect" class="border rounded-lg px-3 py-2 text-xs"></select>
+          <input id="transferAmountInput" type="number" min="1" placeholder="Coins amount" class="border rounded-lg px-3 py-2 text-xs" />
+          <button onclick="processPanelTransfer('Deposit')" class="bg-emerald-600 text-white font-bold text-xs rounded-lg px-3 py-2">Deposit Coins</button>
+          <button onclick="processPanelTransfer('Withdraw')" class="bg-rose-600 text-white font-bold text-xs rounded-lg px-3 py-2">Withdraw Coins</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-4 shadow border border-slate-200">
+        <h3 class="text-sm font-black mb-2">Pending Deposit / Withdraw Approvals</h3>
+        <div id="pendingApprovalsList" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Prediction Slip -->
+  <aside id="betSlip" class="hidden fixed bottom-16 right-3 left-3 sm:left-auto sm:w-96 bg-slate-950 text-white rounded-2xl shadow-2xl border border-amber-400/50 p-3 z-40">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
+      <div>
+        <div id="slipMarket" class="text-xs font-black text-amber-300"></div>
+        <div id="slipSelection" class="text-[11px] text-slate-300"></div>
+      </div>
+      <button onclick="closeSlip()" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+    </div>
+    <div class="grid grid-cols-2 gap-2 text-xs mb-2">
+      <div>
+        <label class="text-[10px] text-slate-400">Odds</label>
+        <input id="slipOdds" type="number" step="0.01" readonly class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 font-bold" />
+      </div>
+      <div>
+        <label class="text-[10px] text-slate-400">Stake (Coins)</label>
+        <input id="slipStake" type="number" min="1" value="100" oninput="updateSlipCalc()" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 font-bold" />
+      </div>
+    </div>
+    <div class="flex items-center justify-between text-[11px] mb-2">
+      <span>Est. Profit/Loss: <strong id="slipPnl" class="text-emerald-400">0.00</strong></span>
+      <span id="slipRuleNote" class="text-amber-300">Min 100 P/L</span>
+    </div>
+    <button id="placeBetBtn" onclick="placePrediction()" class="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 font-black text-xs py-2 rounded-lg">
+      Place Prediction
+    </button>
+  </aside>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/919999999999?text=Hello%20Agent%2C%20I%20need%20help%20with%20Original888" target="_blank" rel="noopener" class="fixed bottom-4 right-4 z-40 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs px-3.5 py-2.5 rounded-full shadow-lg flex items-center gap-1.5">
+    <span>WhatsApp Agent</span>
+  </a>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl border border-amber-400/50"></div>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-sm">Sign In to Original888</h3>
+        <button onclick="closeLoginModal()" class="text-slate-500 font-bold">✕</button>
+      </div>
+      <input id="loginIdInput" placeholder="User ID" class="w-full border rounded-lg px-3 py-2 text-xs" />
+      <input id="loginPassInput" type="password" placeholder="Password" class="w-full border rounded-lg px-3 py-2 text-xs" />
+      <p id="loginError" class="hidden text-xs text-rose-600 font-bold"></p>
+      <button onclick="submitLogin()" class="w-full bg-slate-900 text-white font-bold text-xs py-2.5 rounded-lg">Login</button>
+    </div>
+  </div>
+
+  <!-- Deposit Modal -->
+  <div id="depositModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-sm">Deposit Request (Agent Approval)</h3>
+        <button onclick="closeModal('depositModal')" class="text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="grid grid-cols-3 gap-1.5 text-xs font-bold">
+        <button type="button" onclick="selectDepositMethod('BANK (5% Bonus)')" class="dep-tab bg-slate-900 text-white py-2 rounded-lg">BANK (5%)</button>
+        <button type="button" onclick="selectDepositMethod('UPI')" class="dep-tab bg-slate-200 text-slate-800 py-2 rounded-lg">UPI</button>
+        <button type="button" onclick="selectDepositMethod('WHATSAPP')" class="dep-tab bg-emerald-600 text-white py-2 rounded-lg">WhatsApp</button>
+      </div>
+      <input id="depositAmount" type="number" min="100" placeholder="Enter Amount (INR / Coins)" class="w-full border rounded-lg px-3 py-2 text-xs" />
+      <div class="grid grid-cols-4 gap-1.5 text-[11px] font-bold">
+        <button type="button" onclick="addDepositAmt(500)" class="bg-slate-100 py-1.5 rounded">+500</button>
+        <button type="button" onclick="addDepositAmt(1000)" class="bg-slate-100 py-1.5 rounded">+1000</button>
+        <button type="button" onclick="addDepositAmt(5000)" class="bg-slate-100 py-1.5 rounded">+5000</button>
+        <button type="button" onclick="document.getElementById('depositAmount').value=''" class="bg-rose-50 text-rose-600 py-1.5 rounded">Clear</button>
+      </div>
+      <input id="depositRef" placeholder="UTR / Reference (optional)" class="w-full border rounded-lg px-3 py-2 text-xs" />
+      <button onclick="submitUserRequest('Deposit')" class="w-full bg-emerald-600 text-white font-black text-xs py-2.5 rounded-lg">Submit Deposit Request</button>
+    </div>
+  </div>
+
+  <!-- Withdraw Modal -->
+  <div id="withdrawModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-sm">Withdraw Request (Agent Approval)</h3>
+        <button onclick="closeModal('withdrawModal')" class="text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="bg-slate-900 text-amber-300 text-xs font-bold px-3 py-2 rounded-lg">
+        Cashable Balance: <span id="withdrawCashable">0.00</span>
+      </div>
+      <select id="withdrawProvider" class="w-full border rounded-lg px-3 py-2 text-xs">
+        <option>Bank Transfer - Option 1</option>
+        <option>UPI - Option 2</option>
+        <option>IMPS - Option 3</option>
+      </select>
+      <input id="withdrawAccount" placeholder="Account / UPI ID" class="w-full border rounded-lg px-3 py-2 text-xs" />
+      <input id="withdrawAmount" type="number" min="100" placeholder="Withdraw Amount" class="w-full border rounded-lg px-3 py-2 text-xs" />
+      <button onclick="submitUserRequest('Withdraw')" class="w-full bg-rose-600 text-white font-black text-xs py-2.5 rounded-lg">Submit Withdraw Request</button>
+    </div>
+  </div>
+
+  <!-- Profile Drawer -->
+  <div id="profileDrawer" class="hidden fixed inset-0 bg-black/60 z-50 flex justify-end">
+    <div class="bg-white w-80 max-w-full h-full p-4 overflow-y-auto space-y-3">
+      <div class="flex items-center justify-between border-b pb-2">
+        <div id="drawerUserTitle" class="font-black text-sm">Guest</div>
+        <button onclick="closeModal('profileDrawer')" class="font-bold text-slate-500">✕</button>
+      </div>
+      <div class="bg-slate-100 rounded-xl p-3 space-y-1 text-xs">
+        <div class="flex justify-between"><span>Balance</span><strong id="drawerBal">0.00</strong></div>
+        <div class="flex justify-between"><span>Bonus</span><strong>0.00</strong></div>
+        <div class="flex justify-between"><span>Net Exposure</span><strong id="drawerExp">0.00</strong></div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeModal('profileDrawer'); openDepositModal();" class="bg-emerald-600 text-white font-bold text-xs py-2 rounded-lg">Deposit</button>
+        <button onclick="closeModal('profileDrawer'); openWithdrawModal();" class="bg-rose-600 text-white font-bold text-xs py-2 rounded-lg">Withdraw</button>
+      </div>
+      <div class="text-xs space-y-1.5 border-t pt-2">
+        <button onclick="closeModal('profileDrawer'); switchView('history');" class="w-full text-left py-1.5 px-2 rounded hover:bg-slate-100 font-semibold">Transaction & Bet History</button>
+        <button onclick="showToast('Rules: Virtual coins only. Min 100 P/L.')" class="w-full text-left py-1.5 px-2 rounded hover:bg-slate-100 font-semibold">Rules & Regulations</button>
+        <button onclick="logoutUser()" class="w-full text-left py-1.5 px-2 rounded hover:bg-rose-50 text-rose-600 font-bold">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'original888_v4';
+    const MOCK_MATCHES = [
+      {
+        id: 'm0',
+        sport: 'Cricket',
+        name: 'Twenty20 Big Bash',
+        scheduleDay: 'Saturday',
+        scheduleTime: '2:40 PM',
+        isLive: false,
+        badges: ['MO', 'BM'],
+        odds: { t1b: '-', t2b: '-' },
+        volumes: { t1: '', t2: '' },
+        scorecard: {
+          team1: 'STR', score1: '0/0 (0.0)',
+          team2: 'SCO', score2: '0/0 (0.0)',
+          statusText: 'UPCOMING MATCH', crr: '0.00', subStatus: 'SCHEDULED',
+          partnership: '0 (0)', lastWicket: 'N/A',
+          overs: [{ label: 'Over 1', balls: ['-', '-', '-', '-', '-', '-'] }],
+          batsmen: [],
+          bowler: { name: 'TBD', o: '0.0', r: 0, m: 0, w: 0, eco: '0.00' }
+        },
+        bookmakerSuspended: true,
+        markets: {
+          matchOdds: [
+            { name: 'Team 1', back: '1.90', backVol: '120K', lay: '1.95', layVol: '95K' },
+            { name: 'Team 2', back: '2.05', backVol: '110K', lay: '2.12', layVol: '88K' },
+          ],
+          bookmaker: [
+            { name: 'Team 1', back: '1.88', lay: '1.92' },
+            { name: 'Team 2', back: '2.02', lay: '2.08' },
+          ],
+          fancy: [
+            { name: '6 Over Runs', line: '48', yes: '1.85', no: '1.95' },
+          ]
+        }
+      },
+      {
+        id: 'm1',
+        sport: 'Cricket',
+        name: 'Australia v New Zealand',
+        scheduleDay: 'Thursday',
+        scheduleTime: '6:00 AM',
+        isLive: true,
+        badges: ['MO', 'BM', 'F'],
+        odds: { t1b: '3.20', t2b: '6.00' },
+        volumes: { t1: '308K', t2: '190K' },
+        scorecard: {
+          team1: 'NZ', score1: '384/10 (131.3)',
+          team2: 'AUS', score2: '108/2 (41.0)',
+          statusText: 'OVER CHANGE', crr: '2.63', subStatus: 'AUS trail by 276 runs • STUMP DAY 2',
+          partnership: '49 (115)', lastWicket: 'Jack Clayton 11 (48)',
+          overs: [
+            { label: 'Over 41', balls: ['0', '0', '0', '0', '0', '0'] },
+            { label: 'Over 40', balls: ['0', '0', '0', '0', '0', '0'] }
+          ],
+          batsmen: [
+            { name: 'Travis Head', strike: true, r: 65, b: 98, fours: 6, sixes: 2, sr: '66.33' },
+            { name: 'Steve Smith', strike: false, r: 23, b: 73, fours: 2, sixes: 0, sr: '31.51' }
+          ],
+          bowler: { name: 'Spin Attack', o: '0.0', r: 0, m: 0, w: 0, eco: '0.00' }
+        },
+        bookmakerSuspended: true,
+        markets: {
+          matchOdds: [
+            { name: 'Australia', back: '3.20', backVol: '207K', lay: '3.25', layVol: '169K' },
+            { name: 'New Zealand', back: '6.00', backVol: '63K', lay: '6.20', layVol: '716K' },
+            { name: 'The Draw', back: '1.89', backVol: '115K', lay: '1.91', layVol: '464K' },
+          ],
+          bookmaker: [
+            { name: 'Australia', back: '3.15', lay: '3.30' },
+            { name: 'New Zealand', back: '5.90', lay: '6.30' },
+          ],
+          fancy: [
+            { name: 'AUS 1st Inns Total', line: '245', yes: '1.88', no: '1.92' },
+            { name: 'Travis Head 100 Runs', line: 'YES', yes: '2.40', no: '1.55' },
+          ]
+        }
+      },
+      {
+        id: 'm2',
+        sport: 'Cricket',
+        name: 'South Africa v England',
+        scheduleDay: 'Thursday',
+        scheduleTime: '1:30 PM',
+        isLive: true,
+        badges: ['MO', 'BM', 'F'],
+        odds: { t1b: '13.00', t2b: '1.12' },
+        volumes: { t1: '291K', t2: '21473K' },
+        scorecard: {
+          team1: 'SA', score1: '212/6 (46.2)',
+          team2: 'ENG', score2: '289/5 (50.0)',
+          statusText: 'LIVE INNINGS', crr: '4.58', subStatus: 'SA need 78 runs in 22 balls',
+          partnership: '34 (26)', lastWicket: 'H. Klaasen 42 (29)',
+          overs: [
+            { label: 'Over 46', balls: ['4', '1', '6', '0', '2', 'W'] },
+            { label: 'Over 45', balls: ['1', '1', '4', '1', '0', '1'] }
+          ],
+          batsmen: [
+            { name: 'D. Miller', strike: true, r: 51, b: 31, fours: 4, sixes: 3, sr: '164.51' },
+            { name: 'M. Jansen', strike: false, r: 12, b: 9, fours: 1, sixes: 0, sr: '133.33' }
+          ],
+          bowler: { name: 'J. Archer', o: '8.2', r: 49, m: 0, w: 2, eco: '5.88' }
+        },
+        bookmakerSuspended: false,
+        markets: {
+          matchOdds: [
+            { name: 'South Africa', back: '13.00', backVol: '291K', lay: '14.50', layVol: '110K' },
+            { name: 'England', back: '1.12', backVol: '21473K', lay: '1.14', layVol: '8900K' },
+          ],
+          bookmaker: [
+            { name: 'South Africa', back: '12.50', lay: '14.00' },
+            { name: 'England', back: '1.11', lay: '1.13' },
+          ],
+          fancy: [
+            { name: 'SA 50 Over Runs', line: '252', yes: '1.82', no: '1.98' },
+          ]
+        }
+      },
+      {
+        id: 'm5',
+        sport: 'Cricket',
+        name: 'Trinbago Knight Riders v St Lucia Kings SRL',
+        scheduleDay: 'Friday',
+        scheduleTime: '11:30 PM',
+        isLive: true,
+        badges: ['P'],
+        odds: { t1b: '1.37', t2b: '3.05' },
+        volumes: { t1: '0.00K', t2: '0.00K' },
+        scorecard: {
+          team1: 'TKR', score1: '164/4 (17.1)',
+          team2: 'SLK', score2: '168/6 (20.0)',
+          statusText: 'SRL LIVE', crr: '9.53', subStatus: 'TKR need 5 runs in 17 balls',
+          partnership: '28 (15)', lastWicket: 'N. Pooran 38 (21)',
+          overs: [{ label: 'Over 17', balls: ['6', '1', '2', '4', '0', '1'] }],
+          batsmen: [
+            { name: 'A. Russell', strike: true, r: 29, b: 14, fours: 2, sixes: 3, sr: '207.14' },
+            { name: 'K. Pollard', strike: false, r: 16, b: 12, fours: 1, sixes: 1, sr: '133.33' }
+          ],
+          bowler: { name: 'A. Joseph', o: '3.1', r: 31, m: 0, w: 1, eco: '9.78' }
+        },
+        bookmakerSuspended: false,
+        markets: {
+          matchOdds: [
+            { name: 'Trinbago Knight Riders', back: '1.37', backVol: '140K', lay: '1.41', layVol: '92K' },
+            { name: 'St Lucia Kings', back: '3.05', backVol: '85K', lay: '3.20', layVol: '61K' },
+          ],
+          bookmaker: [
+            { name: 'Trinbago Knight Riders', back: '1.36', lay: '1.40' },
+            { name: 'St Lucia Kings', back: '3.00', lay: '3.15' },
+          ],
+          fancy: []
+        }
+      },
+      { id: 'm9', sport: 'Football', name: 'Arsenal v Chelsea', scheduleDay: 'Today', scheduleTime: '8:00 PM', isLive: true, badges: ['MO', 'BM'], odds: { t1b: '1.92', t2b: '4.10' }, volumes: { t1: '184K', t2: '140K' }, bookmakerSuspended: false, markets: { matchOdds: [{ name: 'Arsenal', back: '1.92', backVol: '184K', lay: '1.96', layVol: '120K' }, { name: 'Chelsea', back: '4.10', backVol: '140K', lay: '4.25', layVol: '98K' }, { name: 'The Draw', back: '3.60', backVol: '72K', lay: '3.75', layVol: '54K' }], bookmaker: [], fancy: [] } },
+      { id: 'm10', sport: 'Tennis', name: 'C. Alcaraz v J. Sinner', scheduleDay: 'Saturday', scheduleTime: '6:00 PM', isLive: false, badges: ['MO'], odds: { t1b: '1.78', t2b: '2.22' }, volumes: { t1: '64K', t2: '71K' }, bookmakerSuspended: false, markets: { matchOdds: [{ name: 'C. Alcaraz', back: '1.78', backVol: '64K', lay: '1.84', layVol: '45K' }, { name: 'J. Sinner', back: '2.22', backVol: '71K', lay: '2.30', layVol: '50K' }], bookmaker: [], fancy: [] } },
+      { id: 'm11', sport: 'Table Tennis', name: 'F. Lebrun v W. Chuqin', scheduleDay: 'Today', scheduleTime: '3:30 PM', isLive: true, badges: ['MO', 'F'], odds: { t1b: '2.45', t2b: '1.62' }, volumes: { t1: '19K', t2: '28K' }, bookmakerSuspended: false, markets: { matchOdds: [{ name: 'F. Lebrun', back: '2.45', backVol: '19K', lay: '2.55', layVol: '14K' }, { name: 'W. Chuqin', back: '1.62', backVol: '28K', lay: '1.70', layVol: '21K' }], bookmaker: [], fancy: [] } },
+    ];
+
+    const CASINO_GAMES = ['Teen Patti 20-20', 'Lucky 6', 'Bollywood Casino', 'Sic Bo', 'Poker 6', 'Baccarat', 'Andar Bahar', 'Dragon Tiger'];
+
+    let state = {
+      currentUserId: null,
+      sportFilter: 'All',
+      depositMethod: 'BANK (5% Bonus)',
+      slip: null,
+      users: [
+        { id: 'user01', password: 'user123', role: 'User', balance: 0 },
+        { id: 'agent01', password: 'agent123', role: 'Agent', balance: 0 },
+        { id: 'admin01', password: 'admin123', role: 'Admin', balance: 0 },
+      ],
+      history: [],
+      ledger: [],
+      approvals: [],
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function currentUser() {
+      return state.users.find((u) => u.id === state.currentUserId) || null;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function updateHeaderUI() {
+      const u = currentUser();
+      document.getElementById('currentUserBadge').textContent = u ? `${u.role}: ${u.id}` : 'Guest';
+      document.getElementById('balanceDisplay').textContent = u ? u.balance.toFixed(2) : '0.00';
+      const exp = u ? state.history.filter((h) => h.userId === u.id && h.status === 'Open').reduce((s, h) => s + h.stake, 0) : 0;
+      document.getElementById('expDisplay').textContent = exp.toFixed(2);
+      document.getElementById('authBtn').textContent = u ? 'Logout' : 'Login';
+      const panelBtn = document.getElementById('navPanelBtn');
+      if (u && (u.role === 'Agent' || u.role === 'Admin')) panelBtn.classList.remove('hidden');
+      else panelBtn.classList.add('hidden');
+    }
+
+    function handleAuthClick() {
+      if (currentUser()) logoutUser();
+      else {
+        document.getElementById('loginError').classList.add('hidden');
+        document.getElementById('loginModal').classList.remove('hidden');
+      }
+    }
+
+    function closeLoginModal() { document.getElementById('loginModal').classList.add('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function submitLogin() {
+      const id = document.getElementById('loginIdInput').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPassInput').value;
+      const found = state.users.find((u) => u.id.toLowerCase() === id && u.password === pass);
+      const err = document.getElementById('loginError');
+      if (!found) {
+        err.textContent = 'Invalid User ID or Password';
+        err.classList.remove('hidden');
+        return;
+      }
+      state.currentUserId = found.id;
+      saveState();
+      closeLoginModal();
+      updateHeaderUI();
+      showToast(`Logged in as ${found.id}`);
+    }
+
+    function logoutUser() {
+      state.currentUserId = null;
+      saveState();
+      closeModal('profileDrawer');
+      updateHeaderUI();
+      switchView('home');
+      showToast('Logged out');
+    }
+
+    function switchView(view) {
+      const u = currentUser();
+      if (view === 'panel' && (!u || u.role === 'User')) {
+        showToast('Agent or Admin access required');
+        return;
+      }
+      ['viewHome', 'viewMatchDetail', 'viewCasino', 'viewHistory', 'viewPanel'].forEach((id) => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      if (view === 'home') { document.getElementById('viewHome').classList.remove('hidden'); renderMatchesList(); }
+      if (view === 'casino') { document.getElementById('viewCasino').classList.remove('hidden'); renderCasinoGrid(); }
+      if (view === 'history') { document.getElementById('viewHistory').classList.remove('hidden'); renderHistoryAndLedger(); }
+      if (view === 'panel') { document.getElementById('viewPanel').classList.remove('hidden'); renderPanel(); }
+    }
+
+    function setSportFilter(sport) {
+      state.sportFilter = sport;
+      renderMatchesList();
+    }
+
+    function renderMatchesList() {
+      const list = state.sportFilter === 'All' ? MOCK_MATCHES : MOCK_MATCHES.filter((m) => m.sport === state.sportFilter);
+      const el = document.getElementById('matchesList');
+      el.innerHTML = list.map((m) => `
+        <div class="p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50">
+          <div class="flex items-start gap-2.5">
+            <div class="w-16 shrink-0 leading-tight">
+              ${m.isLive ? '<span class="inline-block text-[8px] font-black bg-rose-600 text-white px-1.5 py-0.5 rounded">LIVE</span>' : ''}
+              <div class="text-[10px] font-bold text-emerald-700">${m.scheduleDay}</div>
+              <div class="text-[10px] text-slate-500">${m.scheduleTime}</div>
+            </div>
+            <button onclick="openMatchDetail('${m.id}')" class="text-left">
+              <div class="text-xs font-extrabold text-slate-900">${m.name}</div>
+              <div class="flex gap-1 mt-1">
+                <span class="text-[9px] font-bold bg-slate-200 px-1.5 py-0.5 rounded">${m.sport}</span>
+                ${m.badges.map((b) => `<span class="text-[9px] font-bold border px-1 py-0.5 rounded">${b}</span>`).join('')}
+              </div>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-1 w-full sm:w-48 shrink-0">
+            <button onclick="openSlip('${m.name}','Team 1','${m.odds.t1b}')" class="odd-back rounded py-1.5 text-center leading-tight">
+              <div class="text-[11px] font-black">${m.odds.t1b}</div>
+              <div class="text-[9px] opacity-80">${m.volumes.t1 || '-'}</div>
+            </button>
+            <button onclick="openSlip('${m.name}','Team 2','${m.odds.t2b}')" class="odd-back rounded py-1.5 text-center leading-tight">
+              <div class="text-[11px] font-black">${m.odds.t2b}</div>
+              <div class="text-[9px] opacity-80">${m.volumes.t2 || '-'}</div>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getMatchFancySections(m) {
+      const custom = m.markets?.fancySections;
+      if (custom) return custom;
+      const base = (m.markets?.fancy || []).map((f) => ({
+        name: f.name,
+        noRate: f.line || '100',
+        noFactor: '100',
+        yesRate: f.line || '102',
+        yesFactor: '100',
+        odd: f.yes || '1.90',
+      }));
+      return {
+        sessions: base.length ? base : [
+          { name: '15 Over Runs', noRate: '112', noFactor: '100', yesRate: '115', yesFactor: '100', odd: '1.90' },
+          { name: 'Match Total Runs', noRate: '320', noFactor: '100', yesRate: '326', yesFactor: '100', odd: '1.90' },
+        ],
+        wpMarket: [
+          { name: 'Fall Of 1st Wkt Runs', noRate: '42', noFactor: '110', yesRate: '42', yesFactor: '90', odd: '1.90' },
+          { name: 'Top Batter Runs', noRate: '68', noFactor: '110', yesRate: '68', yesFactor: '90', odd: '1.90' },
+          { name: 'Match Boundaries', noRate: '24', noFactor: '100', yesRate: '25', yesFactor: '100', odd: '1.90' },
+        ],
+        premium: [
+          { name: 'Match Winner & 100+ Total', noRate: '1.85', noFactor: '100', yesRate: '1.95', yesFactor: '100', odd: '1.90' },
+          { name: 'Highest Opening Partnership', noRate: '1.78', noFactor: '100', yesRate: '2.04', yesFactor: '100', odd: '1.90' },
+        ],
+      };
+    }
+
+    function setMatchFancyTab(matchId, tab, subFilter) {
+      window.__matchFancyState = window.__matchFancyState || {};
+      const prev = window.__matchFancyState[matchId] || { tab: 'fancy', sub: 'All' };
+      window.__matchFancyState[matchId] = {
+        tab: tab || prev.tab,
+        sub: subFilter || prev.sub,
+      };
+      openMatchDetail(matchId);
+    }
+
+    function openMatchDetail(id) {
+      const m = MOCK_MATCHES.find((x) => x.id === id);
+      if (!m) return;
+      const sc = m.scorecard;
+      const fancyState = (window.__matchFancyState && window.__matchFancyState[m.id]) || { tab: 'fancy', sub: 'All' };
+      const sections = getMatchFancySections(m);
+
+      const oversHtml = sc
+        ? sc.overs.map((ov) => `
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="bg-slate-800 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded">${ov.label}</span>
+              ${ov.balls.map((b) => `<span class="w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center ${b === 'W' ? 'bg-rose-600 text-white' : b === '6' || b === '4' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-white'}">${b}</span>`).join('')}
+            </div>
+          `).join('')
+        : '';
+
+      const batsmenHtml = sc && sc.batsmen && sc.batsmen.length
+        ? sc.batsmen.map((p) => `
+            <tr class="border-t border-slate-700/70">
+              <td class="py-1.5 font-bold">${p.name} ${p.strike ? '<span class="text-rose-400">🏏</span>' : ''}</td>
+              <td class="text-center font-extrabold text-amber-300">${p.r}</td>
+              <td class="text-center">${p.b}</td>
+              <td class="text-center">${p.fours}</td>
+              <td class="text-center">${p.sixes}</td>
+              <td class="text-center">${p.sr}</td>
+            </tr>
+          `).join('')
+        : '';
+
+      const matchOddsRows = (m.markets?.matchOdds || []).map((r) => `
+        <div class="grid grid-cols-12 items-center py-2 px-3 border-t border-slate-100 text-xs">
+          <div class="col-span-6 font-extrabold text-slate-900">${r.name}</div>
+          <div class="col-span-3 pr-1">
+            <button onclick="openSlip('${m.name} — Match Odds','${r.name} Back','${r.back}')" class="odd-back w-full rounded py-1.5 text-center leading-tight">
+              <div class="font-black">${r.back}</div>
+              <div class="text-[9px] opacity-80">${r.backVol || '-'}</div>
+            </button>
+          </div>
+          <div class="col-span-3 pl-1">
+            <button onclick="openSlip('${m.name} — Match Odds','${r.name} Lay','${r.lay}')" class="odd-lay w-full rounded py-1.5 text-center leading-tight">
+              <div class="font-black">${r.lay}</div>
+              <div class="text-[9px] opacity-80">${r.layVol || '-'}</div>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      const bookmakerRows = (m.markets?.bookmaker || []).map((r) => `
+        <div class="grid grid-cols-12 items-center py-2 px-3 border-t border-slate-100 text-xs">
+          <div class="col-span-6 font-extrabold text-slate-900">${r.name}</div>
+          ${m.bookmakerSuspended
+            ? `<div class="col-span-6 bg-slate-700 text-rose-400 font-black text-center py-2 rounded tracking-wider">SUSPENDED</div>`
+            : `<div class="col-span-3 pr-1"><button onclick="openSlip('${m.name} — Bookmaker','${r.name} Back','${r.back}')" class="odd-back w-full rounded py-1.5 font-black">${r.back}</button></div>
+               <div class="col-span-3 pl-1"><button onclick="openSlip('${m.name} — Bookmaker','${r.name} Lay','${r.lay}')" class="odd-lay w-full rounded py-1.5 font-black">${r.lay}</button></div>`
+          }
+        </div>
+      `).join('');
+
+      const renderFancyRows = (items, marketLabel) => items.map((item) => `
+        <div class="grid grid-cols-12 items-center py-2 px-3 border-t border-slate-100 text-xs gap-1">
+          <div class="col-span-6 flex items-center justify-between pr-2 font-bold text-slate-900">
+            <span class="truncate">${item.name}</span>
+            <span class="text-[10px] text-slate-400 shrink-0 ml-1" title="Ladder">🪜</span>
+          </div>
+          <div class="col-span-3">
+            <button onclick="openSlip('${m.name} — ${marketLabel}','${item.name} NO (${item.noRate})','${item.odd || '1.90'}')" class="odd-lay w-full rounded py-1 text-center leading-tight">
+              <div class="font-black text-xs">${item.noRate}</div>
+              <div class="text-[9px] opacity-80">${item.noFactor || '100'}</div>
+            </button>
+          </div>
+          <div class="col-span-3">
+            <button onclick="openSlip('${m.name} — ${marketLabel}','${item.name} YES (${item.yesRate})','${item.odd || '1.90'}')" class="odd-back w-full rounded py-1 text-center leading-tight">
+              <div class="font-black text-xs">${item.yesRate}</div>
+              <div class="text-[9px] opacity-80">${item.yesFactor || '100'}</div>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      const showSessions = fancyState.tab === 'fancy' && (fancyState.sub === 'All' || fancyState.sub === 'Sessions');
+      const showWp = fancyState.tab === 'fancy' && (fancyState.sub === 'All' || fancyState.sub === 'W/P Market');
+      const showPremium = fancyState.tab === 'premium';
+
+      const fancyBlockHtml = `
+        <div class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="setMatchFancyTab('${m.id}','fancy',null)" class="py-2 rounded-lg text-xs font-black ${fancyState.tab === 'fancy' ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-800'}">Fancy Market</button>
+            <button type="button" onclick="setMatchFancyTab('${m.id}','premium',null)" class="py-2 rounded-lg text-xs font-black ${fancyState.tab === 'premium' ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-800'}">Premium Market</button>
+          </div>
+
+          ${fancyState.tab === 'fancy' ? `
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              ${['All', 'Sessions', 'W/P Market'].map((pill) => `
+                <button type="button" onclick="setMatchFancyTab('${m.id}','fancy','${pill}')" class="px-3 py-1 rounded-full text-xs font-extrabold whitespace-nowrap ${fancyState.sub === pill ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-700'}">${pill}</button>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${showSessions ? `
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+              <div class="bg-[#0f2930] text-white px-3 py-2 flex items-center justify-between text-xs font-black">
+                <span>Sessions</span>
+                <span class="w-4 h-4 rounded-full bg-white/20 text-[10px] flex items-center justify-center">i</span>
+              </div>
+              ${renderFancyRows(sections.sessions, 'Sessions')}
+            </div>
+          ` : ''}
+
+          ${showWp ? `
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+              <div class="bg-[#0f2930] text-white px-3 py-2 flex items-center justify-between text-xs font-black">
+                <span>W/P Market</span>
+                <span class="w-4 h-4 rounded-full bg-white/20 text-[10px] flex items-center justify-center">i</span>
+              </div>
+              ${renderFancyRows(sections.wpMarket, 'W/P Market')}
+            </div>
+          ` : ''}
+
+          ${showPremium ? `
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+              <div class="bg-[#0f2930] text-white px-3 py-2 flex items-center justify-between text-xs font-black">
+                <span>Premium Market</span>
+                <span class="w-4 h-4 rounded-full bg-white/20 text-[10px] flex items-center justify-center">i</span>
+              </div>
+              ${renderFancyRows(sections.premium, 'Premium Market')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      document.getElementById('matchDetailCard').innerHTML = `
+        <div class="space-y-3">
+          ${sc ? `
+            <div class="rounded-xl overflow-hidden bg-gradient-to-b from-blue-950 via-slate-900 to-emerald-950 text-white p-3 space-y-2 border border-slate-700">
+              <div class="flex items-center justify-between text-xs font-black">
+                <div>
+                  <div class="text-slate-300 text-[10px]">${sc.team1}</div>
+                  <div class="text-sm text-amber-300">${sc.score1}</div>
+                </div>
+                <div class="text-center">
+                  <span class="bg-rose-900/90 border border-rose-500/50 text-rose-200 text-[10px] px-2.5 py-0.5 rounded font-black">${sc.statusText}</span>
+                  <div class="text-[10px] text-slate-300 mt-1">CRR: ${sc.crr}</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-slate-300 text-[10px]">${sc.team2}</div>
+                  <div class="text-sm text-white">${sc.score2}</div>
+                </div>
+              </div>
+              <div class="text-[10px] text-center text-amber-200 font-bold">${sc.subStatus}</div>
+              <div class="flex items-center justify-between text-[10px] text-slate-300 border-t border-white/10 pt-1.5">
+                <span>Partnership: <strong class="text-white">${sc.partnership}</strong></span>
+                <span>Last Wicket: <strong class="text-white">${sc.lastWicket}</strong></span>
+              </div>
+              <div class="space-y-1 pt-1">${oversHtml}</div>
+              ${batsmenHtml ? `
+                <table class="w-full text-[10px] mt-1">
+                  <thead>
+                    <tr class="text-slate-400 border-b border-slate-700">
+                      <th class="text-left py-1">Batsmen</th>
+                      <th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th>
+                    </tr>
+                  </thead>
+                  <tbody>${batsmenHtml}</tbody>
+                </table>
+              ` : ''}
+            </div>
+          ` : `<h2 class="text-base font-black">${m.name}</h2>`}
+
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-900 text-white px-3 py-2 flex items-center justify-between text-xs font-black">
+              <span>★ Match Odds <span class="text-[10px] font-normal text-amber-300">(MIN:100 MAX:5K)</span></span>
+              <div class="flex gap-8 pr-2"><span>BACK</span><span>LAY</span></div>
+            </div>
+            ${matchOddsRows || '<div class="p-3 text-xs text-slate-400">No odds available</div>'}
+          </div>
+
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-900 text-white px-3 py-2 flex items-center justify-between text-xs font-black">
+              <span>★ BOOKMAKER <span class="text-[10px] font-normal text-amber-300">(MIN:100 MAX:200K)</span></span>
+              <div class="flex gap-8 pr-2"><span>BACK</span><span>LAY</span></div>
+            </div>
+            ${bookmakerRows || '<div class="p-3 text-xs text-slate-400">No bookmaker market</div>'}
+          </div>
+
+          ${fancyBlockHtml}
+        </div>
+      `;
+      ['viewHome', 'viewMatchDetail', 'viewCasino', 'viewHistory', 'viewPanel'].forEach((id) => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById('viewMatchDetail').classList.remove('hidden');
+    }
+
+    function renderCasinoGrid() {
+      document.getElementById('casinoGrid').innerHTML = CASINO_GAMES.map((g) => `
+        <button onclick="openSlip('Casino','${g}','1.95')" class="bg-slate-900 text-amber-300 font-extrabold text-xs p-5 rounded-xl hover:bg-slate-800">${g}</button>
+      `).join('');
+    }
+
+    function openSlip(market, selection, oddsStr) {
+      if (!currentUser()) { handleAuthClick(); return; }
+      const odds = parseFloat(oddsStr);
+      if (isNaN(odds)) { showToast('Market suspended'); return; }
+      state.slip = { market, selection, odds };
+      document.getElementById('slipMarket').textContent = market;
+      document.getElementById('slipSelection').textContent = `${selection} @ ${odds}`;
+      document.getElementById('slipOdds').value = odds;
+      document.getElementById('betSlip').classList.remove('hidden');
+      updateSlipCalc();
+    }
+
+    function closeSlip() { document.getElementById('betSlip').classList.add('hidden'); }
+
+    function updateSlipCalc() {
+      if (!state.slip) return;
+      const stake = parseFloat(document.getElementById('slipStake').value) || 0;
+      const pnl = Math.max(0, stake * (state.slip.odds - 1));
+      document.getElementById('slipPnl').textContent = pnl.toFixed(2);
+      const btn = document.getElementById('placeBetBtn');
+      if (pnl < 100) {
+        btn.disabled = true;
+        document.getElementById('slipRuleNote').textContent = 'Min 100 P/L required';
+      } else {
+        btn.disabled = false;
+        document.getElementById('slipRuleNote').textContent = 'Rule satisfied';
+      }
+    }
+
+    function placePrediction() {
+      const u = currentUser();
+      if (!u || !state.slip) return;
+      const stake = parseFloat(document.getElementById('slipStake').value) || 0;
+      const pnl = stake * (state.slip.odds - 1);
+      if (pnl < 100) { showToast('Minimum 100 coins profit/loss required'); return; }
+      if (u.balance < stake) { showToast('Insufficient balance'); return; }
+      u.balance -= stake;
+      state.history.unshift({ id: Date.now(), userId: u.id, market: state.slip.market, selection: state.slip.selection, stake, pnl: pnl.toFixed(2), status: 'Open' });
+      state.ledger.unshift({ time: new Date().toLocaleTimeString(), userId: u.id, type: `Bet Stake (${state.slip.market})`, amount: -stake });
+      saveState();
+      updateHeaderUI();
+      closeSlip();
+      showToast('Prediction placed');
+    }
+
+    function openDepositModal() {
+      if (!currentUser()) { handleAuthClick(); return; }
+      document.getElementById('depositModal').classList.remove('hidden');
+    }
+
+    function openWithdrawModal() {
+      const u = currentUser();
+      if (!u) { handleAuthClick(); return; }
+      document.getElementById('withdrawCashable').textContent = u.balance.toFixed(2);
+      document.getElementById('withdrawModal').classList.remove('hidden');
+    }
+
+    function selectDepositMethod(m) { state.depositMethod = m; }
+    function addDepositAmt(v) {
+      const el = document.getElementById('depositAmount');
+      el.value = (parseFloat(el.value) || 0) + v;
+    }
+
+    function submitUserRequest(type) {
+      const u = currentUser();
+      if (!u) return;
+      const amt = type === 'Deposit'
+        ? parseFloat(document.getElementById('depositAmount').value) || 0
+        : parseFloat(document.getElementById('withdrawAmount').value) || 0;
+      if (amt <= 0) { showToast('Enter valid amount'); return; }
+      if (type === 'Withdraw' && u.balance < amt) { showToast('Insufficient balance'); return; }
+      state.approvals.unshift({
+        id: 'req_' + Date.now(),
+        userId: u.id,
+        type,
+        method: type === 'Deposit' ? state.depositMethod : document.getElementById('withdrawProvider').value,
+        amount: amt,
+        status: 'Pending',
+      });
+      saveState();
+      closeModal(type === 'Deposit' ? 'depositModal' : 'withdrawModal');
+      showToast(`${type} request sent to Agent for approval`);
+    }
+
+    function renderPanel() {
+      const u = currentUser();
+      if (!u || u.role === 'User') return;
+      document.getElementById('panelHeading').textContent = `${u.role} Panel (${u.id})`;
+      document.getElementById('panelPoolInfo').textContent = u.role === 'Admin' ? 'Pool: Unlimited' : `Agent Balance: ${u.balance.toFixed(2)}`;
+      const targets = state.users.filter((x) => u.role === 'Admin' ? x.id !== u.id : x.role === 'User');
+      document.getElementById('targetAccountSelect').innerHTML = targets.map((t) => `<option value="${t.id}">${t.id} (${t.role}) — ${t.balance.toFixed(2)}</option>`).join('');
+
+      const pending = state.approvals.filter((a) => a.status === 'Pending');
+      document.getElementById('pendingApprovalsList').innerHTML = pending.length
+        ? pending.map((a) => `
+          <div class="flex items-center justify-between border rounded-lg p-2">
+            <div><strong>${a.userId}</strong> • ${a.type} ${a.amount.toFixed(2)} (${a.method})</div>
+            <div class="flex gap-1.5">
+              <button onclick="decideApproval('${a.id}', true)" class="bg-emerald-600 text-white px-2.5 py-1 rounded font-bold">Approve</button>
+              <button onclick="decideApproval('${a.id}', false)" class="bg-rose-600 text-white px-2.5 py-1 rounded font-bold">Reject</button>
+            </div>
+          </div>
+        `).join('')
+        : '<div class="text-slate-400">No pending requests</div>';
+    }
+
+    function createAccountFromPanel() {
+      const id = document.getElementById('newUserId').value.trim().toLowerCase();
+      const password = document.getElementById('newUserPass').value.trim() || '123456';
+      if (!id || state.users.some((u) => u.id === id)) { showToast('Invalid or duplicate ID'); return; }
+      state.users.push({ id, password, role: 'User', balance: 0 });
+      saveState();
+      renderPanel();
+      showToast(`Created ${id} with 0.00 coins`);
+    }
+
+    function processPanelTransfer(type) {
+      const actor = currentUser();
+      const targetId = document.getElementById('targetAccountSelect').value;
+      const amt = parseFloat(document.getElementById('transferAmountInput').value) || 0;
+      const target = state.users.find((u) => u.id === targetId);
+      if (!actor || !target || amt <= 0) return;
+
+      if (type === 'Deposit') {
+        if (actor.role === 'Agent' && actor.balance < amt) { showToast('Insufficient Agent balance'); return; }
+        if (actor.role === 'Agent') actor.balance -= amt;
+        target.balance += amt;
+      } else {
+        if (target.balance < amt) { showToast('Target has insufficient balance'); return; }
+        target.balance -= amt;
+        if (actor.role === 'Agent') actor.balance += amt;
+      }
+      state.ledger.unshift({ time: new Date().toLocaleTimeString(), userId: target.id, type: `${type} by ${actor.id}`, amount: type === 'Deposit' ? amt : -amt });
+      saveState();
+      updateHeaderUI();
+      renderPanel();
+      showToast(`${type} complete`);
+    }
+
+    function decideApproval(reqId, approved) {
+      const actor = currentUser();
+      const req = state.approvals.find((a) => a.id === reqId);
+      const user = req ? state.users.find((u) => u.id === req.userId) : null;
+      if (!actor || !req || !user || req.status !== 'Pending') return;
+
+      if (approved) {
+        if (req.type === 'Deposit') {
+          if (actor.role === 'Agent' && actor.balance < req.amount) { showToast('Insufficient Agent balance'); return; }
+          if (actor.role === 'Agent') actor.balance -= req.amount;
+          user.balance += req.amount;
+        } else {
+          if (user.balance < req.amount) { showToast('User balance too low'); return; }
+          user.balance -= req.amount;
+          if (actor.role === 'Agent') actor.balance += req.amount;
+        }
+        req.status = 'Approved';
+        state.ledger.unshift({ time: new Date().toLocaleTimeString(), userId: user.id, type: `${req.type} Approved (${actor.id})`, amount: req.type === 'Deposit' ? req.amount : -req.amount });
+      } else {
+        req.status = 'Rejected';
+      }
+      saveState();
+      updateHeaderUI();
+      renderPanel();
+      showToast(`Request ${req.status}`);
+    }
+
+    function renderHistoryAndLedger() {
+      const u = currentUser();
+      const hEl = document.getElementById('historyList');
+      const lEl = document.getElementById('ledgerList');
+      if (!u) { hEl.textContent = 'Login to view history.'; lEl.textContent = 'Login to view ledger.'; return; }
+      const myH = state.history.filter((x) => x.userId === u.id);
+      const myL = state.ledger.filter((x) => x.userId === u.id);
+      hEl.innerHTML = myH.length ? myH.map((x) => `<div class="border-b py-1">${x.market} — ${x.selection} | Stake: ${x.stake} | Est P/L: ${x.pnl}</div>`).join('') : 'No bets yet.';
+      lEl.innerHTML = myL.length ? myL.map((x) => `<div class="border-b py-1">${x.time} — ${x.type}: <strong>${x.amount >= 0 ? '+' : ''}${x.amount}</strong></div>`).join('') : 'No ledger entries.';
+    }
+
+    function openProfileDrawer() {
+      const u = currentUser();
+      document.getElementById('drawerUserTitle').textContent = u ? `${u.id} (${u.role})` : 'Guest';
+      document.getElementById('drawerBal').textContent = u ? u.balance.toFixed(2) : '0.00';
+      document.getElementById('drawerExp').textContent = document.getElementById('expDisplay').textContent;
+      document.getElementById('profileDrawer').classList.remove('hidden');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateHeaderUI();
+      renderMatchesList();
+    });
+  </script>
+</body>
+</html>
