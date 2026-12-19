@@ -1,97 +1,299 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Original888 — Virtual Exchange</title>
+  <title>Original888 — Sports Exchange & Admin Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
     body { font-family: 'Inter', sans-serif; }
-    .odd-back { background: #72bbef; color: #0f172a; }
-    .odd-back:hover { background: #56aae8; }
-    .odd-lay { background: #faa9ba; color: #0f172a; }
-    .odd-lay:hover { background: #f48da4; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .odd-back { background-color: #72bbef; color: #0f172a; }
+    .odd-back:hover { background-color: #5eaee8; }
+    .odd-lay { background-color: #faa9ba; color: #0f172a; }
+    .odd-lay:hover { background-color: #f893a8; }
+    .skybook-bg { background: linear-gradient(180deg, #000000 0%, #3b2f00 45%, #8a6d00 100%); }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen pb-24">
-  <!-- Top Header -->
-  <header class="bg-[#111315] text-white sticky top-0 z-40 border-b border-amber-500/30">
-    <div class="max-w-6xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
-      <button onclick="switchView('home')" class="flex items-center gap-2 text-left">
-        <span class="bg-amber-400 text-slate-950 font-black px-2 py-0.5 rounded text-xs">888</span>
-        <div>
-          <div class="text-sm font-black tracking-wide leading-none text-amber-300">ORIGINAL888</div>
-          <div class="text-[9px] text-slate-400 tracking-wider">VIRTUAL EXCHANGE</div>
-        </div>
-      </button>
+<body class="bg-[#0d0d0d] text-slate-900 min-h-screen">
 
-      <div class="flex items-center gap-1.5">
-        <button onclick="openProfileDrawer()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg px-2.5 py-1 text-right">
-          <div class="text-[10px] text-amber-300 font-bold leading-none">Bal: <span id="balanceDisplay">0.00</span></div>
-          <div class="text-[9px] text-slate-400 leading-tight">Exp: <span id="expDisplay">0.00</span></div>
+  <!-- Main User Exchange Header (Exact BlackDiamond9 / Original888 Dark Style) -->
+  <header class="bg-black text-white sticky top-0 z-40 shadow-md border-b border-zinc-900">
+    <div class="max-w-6xl mx-auto px-2.5 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openProfileDrawer()" aria-label="Open Menu" class="p-1 text-white hover:text-amber-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
         </button>
-        <button id="authBtn" onclick="handleAuthClick()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] px-2.5 py-1.5 rounded-lg">
-          Login
+        <button type="button" onclick="switchView('home')" class="flex flex-col items-center leading-none">
+          <span class="text-amber-400 text-[10px]">♛</span>
+          <span class="font-black text-sm tracking-wide text-amber-400">ORIGINAL<span class="text-white">888</span></span>
         </button>
       </div>
-    </div>
-
-    <!-- Quick Deposit / Withdraw Row -->
-    <div class="bg-[#1b1f24] border-t border-slate-800">
-      <div class="max-w-6xl mx-auto px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]">
-        <div class="flex items-center gap-1.5 truncate">
-          <span id="currentUserBadge" class="bg-amber-500/20 text-amber-300 font-bold px-2 py-0.5 rounded">Guest</span>
-          <span class="text-slate-400 truncate">Virtual Coins Only • Agent Approval Required</span>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="openDepositModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-2.5 py-1 rounded">Deposit</button>
-          <button onclick="openWithdrawModal()" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-2.5 py-1 rounded">Withdraw</button>
-        </div>
+      <div class="flex items-center gap-1.5 text-[11px] font-bold">
+        <button type="button" id="navPanelBtn" onclick="window.location.hash='#/admin'; syncPortalMode();" class="hidden px-2 py-1 rounded bg-amber-400/20 text-amber-300">Panel</button>
+        <button type="button" onclick="openProfileDrawer()" class="hidden sm:flex items-center gap-1.5 bg-zinc-900 border border-zinc-700 px-2.5 py-1 rounded">
+          <span id="currentUserBadge" class="text-slate-300">Guest</span>
+          <span class="text-amber-400 font-black">₹<span id="balanceDisplay">0.00</span></span>
+          <span class="text-rose-400 text-[10px]">Exp:<span id="expDisplay">0.00</span></span>
+        </button>
+        <button type="button" onclick="demoLogin()" class="bg-white hover:bg-slate-200 text-slate-950 font-black px-3 py-1.5 rounded-sm">Demo</button>
+        <button type="button" id="authBtn" onclick="handleAuthClick()" class="bg-[#2a3b4c] hover:bg-[#364c62] text-white font-bold px-3 py-1.5 rounded-sm">Login</button>
+        <button type="button" onclick="openRegisterModal()" class="bg-[#1e2d3b] hover:bg-[#2a3b4c] text-white font-bold px-3 py-1.5 rounded-sm">Register</button>
       </div>
     </div>
-
-    <!-- Category Tabs -->
-    <nav class="bg-[#b91c1c] text-white overflow-x-auto no-scrollbar">
-      <div class="max-w-6xl mx-auto px-2 flex items-center gap-1 text-xs font-extrabold uppercase">
-        <button onclick="switchView('home')" class="px-3 py-2 whitespace-nowrap hover:bg-black/20">Sports</button>
-        <button onclick="switchView('casino')" class="px-3 py-2 whitespace-nowrap hover:bg-black/20">Casino</button>
-        <button onclick="switchView('history')" class="px-3 py-2 whitespace-nowrap hover:bg-black/20">History</button>
-        <button id="navPanelBtn" onclick="switchView('panel')" class="hidden px-3 py-2 whitespace-nowrap bg-amber-400 text-slate-950 rounded-t">Panel</button>
-      </div>
-    </nav>
   </header>
 
-  <!-- Main Content -->
-  <main class="max-w-6xl mx-auto p-3 space-y-4">
-    <!-- Sports Exchange View -->
-    <section id="viewHome" class="space-y-3">
-      <div class="bg-[#1d4ed8] text-white rounded-xl p-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <button onclick="setSportFilter('All')" class="sport-pill bg-white text-slate-900 font-extrabold text-[11px] px-3 py-1 rounded-lg">All</button>
-        <button onclick="setSportFilter('Cricket')" class="sport-pill bg-blue-900/60 hover:bg-blue-900 font-bold text-[11px] px-3 py-1 rounded-lg">Cricket</button>
-        <button onclick="setSportFilter('Football')" class="sport-pill bg-blue-900/60 hover:bg-blue-900 font-bold text-[11px] px-3 py-1 rounded-lg">Football</button>
-        <button onclick="setSportFilter('Tennis')" class="sport-pill bg-blue-900/60 hover:bg-blue-900 font-bold text-[11px] px-3 py-1 rounded-lg">Tennis</button>
-        <button onclick="setSportFilter('Table Tennis')" class="sport-pill bg-blue-900/60 hover:bg-blue-900 font-bold text-[11px] px-3 py-1 rounded-lg">Table Tennis</button>
+  <!-- Dedicated SkyBook-Style Admin Sign-In Portal (#/admin) -->
+  <section id="adminPortalView" class="hidden min-h-screen skybook-bg flex flex-col items-center justify-center p-4">
+    <div id="adminLoginCard" class="w-full max-w-xs space-y-4">
+      <div class="flex items-center justify-center gap-2 text-white">
+        <span class="bg-amber-400 text-slate-950 font-black px-2 py-1 rounded text-sm">888</span>
+        <span class="text-2xl font-black tracking-wide text-amber-400">ORIGINAL888</span>
       </div>
-
-      <div class="bg-white rounded-xl shadow border border-slate-200 overflow-hidden">
-        <div class="bg-slate-900 text-white px-3 py-2 flex items-center justify-between text-xs font-bold">
-          <span>Scheduled & Live Matches</span>
-          <span class="text-amber-300">1 / X / 2 Back</span>
+      <div class="bg-white rounded-sm shadow-2xl p-6 space-y-4">
+        <div class="flex items-center gap-3 text-slate-800">
+          <span class="h-px flex-1 bg-slate-400"></span>
+          <h1 class="text-base font-medium">Sign In</h1>
+          <span class="h-px flex-1 bg-slate-400"></span>
         </div>
-        <div id="matchesList" class="divide-y divide-slate-200"></div>
+        <form id="adminLoginForm" onsubmit="submitAdminPortalLogin(event)" action="#/admin" method="post" autocomplete="on" class="space-y-3">
+          <input id="adminUserInput" name="username" type="text" autocomplete="username" required placeholder="Username" class="w-full border border-slate-300 rounded-sm px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-amber-600" />
+          <input id="adminPassInput" name="password" type="password" autocomplete="current-password" required placeholder="password" class="w-full border border-slate-300 rounded-sm px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-amber-600" />
+          <p id="adminLoginError" class="hidden text-xs text-rose-600 font-bold text-center"></p>
+          <button type="submit" class="w-full bg-black hover:bg-slate-900 text-white font-bold text-xs py-2.5 rounded-sm flex items-center justify-center gap-1.5">
+            <span>Login</span>
+            <span>→</span>
+          </button>
+        </form>
       </div>
+      <button type="button" onclick="window.location.hash='#/home'; syncPortalMode();" class="w-full text-[11px] text-amber-200/80 hover:text-white font-semibold">← Back to Exchange</button>
+    </div>
+  </section>
+
+  <!-- SkyBook-Style Admin Top Navigation Bar (Shown after Admin login) -->
+  <div id="adminTopBar" class="hidden bg-black text-white border-b border-slate-800 sticky top-0 z-40 shadow-md">
+    <div class="max-w-full mx-auto px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <button type="button" onclick="openPanelSection('market-analysis')" class="flex items-center gap-1.5 font-black text-sm text-amber-400 pr-1">
+          <span class="bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded text-[10px] font-black">888</span>
+          <span>ORIGINAL888</span>
+        </button>
+        <!-- 3-Line Hamburger Menu Button -->
+        <button type="button" id="adminHamburgerBtn" onclick="toggleAdminSportsDrawer()" aria-label="Open Sports Menu" class="p-1.5 rounded hover:bg-white/10 text-white focus:outline-none">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <button type="button" onclick="openPanelSection('clients')" class="font-bold hover:text-amber-400 px-1.5 py-1">List of Clients</button>
+        <button type="button" onclick="openPanelSection('assign')" class="font-bold hover:text-amber-400 px-1.5 py-1">Assign Agent</button>
+        <button type="button" onclick="openPanelSection('market-analysis')" class="font-bold hover:text-amber-400 px-1.5 py-1">Market Analysis</button>
+
+        <!-- Live Market Dropdown -->
+        <div class="relative">
+          <button type="button" onclick="toggleTopDropdown('liveMarketMenu')" class="font-bold hover:text-amber-400 px-1.5 py-1">Live Market ▾</button>
+          <div id="liveMarketMenu" class="hidden absolute left-0 mt-1 w-48 bg-black text-white border border-slate-700 rounded shadow-xl z-50 py-1 max-h-64 overflow-y-auto">
+            <button type="button" onclick="switchView('home'); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800">Premium Casino</button>
+            <button type="button" onclick="switchView('casino'); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800">Vip Casino</button>
+            <button type="button" onclick="switchView('casino'); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800">Lucky 6</button>
+            <button type="button" onclick="switchView('casino'); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800">Teenpatti 2.0</button>
+            <button type="button" onclick="switchView('casino'); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800">Andar Bahar</button>
+            <button type="button" onclick="switchView('casino'); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800">Dragon Tiger</button>
+            <button type="button" onclick="switchView('casino'); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800">Bollywood Casino</button>
+          </div>
+        </div>
+
+        <!-- Live Virtual Market Dropdown -->
+        <div class="relative">
+          <button type="button" onclick="toggleTopDropdown('virtualMarketMenu')" class="font-bold hover:text-amber-400 px-1.5 py-1">Live Virtual Market ▾</button>
+          <div id="virtualMarketMenu" class="hidden absolute left-0 mt-1 w-48 bg-black text-white border border-slate-700 rounded shadow-xl z-50 py-1">
+            <button type="button" onclick="switchView('casino'); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800">20-20 DTL</button>
+            <button type="button" onclick="switchView('casino'); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800">Amar Akbar Anthony</button>
+            <button type="button" onclick="switchView('casino'); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800">1 Day Teenpatti</button>
+            <button type="button" onclick="switchView('casino'); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800">1 Day Dragon Tiger</button>
+            <button type="button" onclick="switchView('casino'); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800">Lucky 7</button>
+            <button type="button" onclick="switchView('casino'); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800">Trio</button>
+          </div>
+        </div>
+
+        <!-- Reports Dropdown -->
+        <div class="relative">
+          <button type="button" onclick="toggleTopDropdown('reportsMenu')" class="font-bold hover:text-amber-400 px-1.5 py-1">Reports ▾</button>
+          <div id="reportsMenu" class="hidden absolute left-0 mt-1 w-48 bg-black text-white border border-slate-700 rounded shadow-xl z-50 py-1">
+            <button type="button" onclick="openPanelSection('reports'); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800">Account Statement</button>
+            <button type="button" onclick="openPanelSection('reports'); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800">Current Bets</button>
+            <button type="button" onclick="openPanelSection('reports'); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800">Profit And Loss</button>
+            <button type="button" onclick="openPanelSection('reports'); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800">User Register Detail</button>
+            <button type="button" onclick="openPanelSection('reports'); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800">Total Profit Loss</button>
+          </div>
+        </div>
+
+        <button type="button" onclick="openPanelSection('multi-login')" class="font-bold hover:text-amber-400 px-1.5 py-1">Multi Login</button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <div class="relative">
+          <button type="button" onclick="toggleTopDropdown('adminUserMenu')" id="adminSessionBadge" class="font-extrabold text-amber-300 px-2 py-1">Admin ▾</button>
+          <div id="adminUserMenu" class="hidden absolute right-0 mt-1 w-44 bg-black text-white border border-slate-700 rounded shadow-xl z-50 py-1">
+            <button type="button" onclick="openActionModal('P', currentUser()?.id || 'admin01'); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800">Change Password</button>
+            <button type="button" onclick="logoutUser(); closeTopDropdowns();" class="block w-full text-left px-3 py-1.5 hover:bg-slate-800 text-rose-400">Logout</button>
+          </div>
+        </div>
+        <div class="relative flex items-center">
+          <input id="adminClientSearch" oninput="renderPanel()" placeholder="All Client" class="bg-white text-slate-900 border border-slate-300 rounded pl-2 pr-7 py-1 text-[11px] w-32 focus:outline-none" />
+          <svg class="w-3.5 h-3.5 text-slate-600 absolute right-2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+        </div>
+        <button type="button" onclick="logoutUser()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-2.5 py-1 rounded">Logout</button>
+      </div>
+    </div>
+    <div class="bg-slate-50 text-slate-900 border-t border-slate-200 px-3 py-2 flex items-center justify-between text-xs">
+      <div class="font-bold text-slate-800 flex items-center gap-2">
+        <span id="adminSectionTitle">Market Analysis</span>
+        <button type="button" onclick="renderPanel()" title="Refresh" class="text-slate-600 hover:text-slate-950 text-sm">↻</button>
+        <span id="adminActiveSportBadge" class="hidden text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full"></span>
+      </div>
+      <input id="adminEventSearch" oninput="renderPanel()" placeholder="Search Event" class="border border-slate-300 rounded px-2.5 py-1 text-[11px] bg-white w-40" />
+    </div>
+  </div>
+
+  <!-- Admin Left Slide-Out Sports Drawer (SkyBook Style) -->
+  <div id="adminSportsDrawerOverlay" class="hidden fixed inset-0 bg-black/40 z-50" onclick="toggleAdminSportsDrawer(false)"></div>
+  <aside id="adminSportsDrawer" class="hidden fixed top-0 left-0 h-full w-72 max-w-[82vw] bg-white text-slate-900 shadow-2xl z-50 flex flex-col border-r border-slate-200">
+    <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between">
+      <h2 class="text-2xl font-normal tracking-tight text-slate-900">Sports</h2>
+      <button type="button" onclick="toggleAdminSportsDrawer(false)" aria-label="Close Sports Menu" class="text-slate-900 hover:text-rose-600 text-2xl font-bold leading-none px-1">×</button>
+    </div>
+    <div id="adminSportsDrawerList" class="flex-1 overflow-y-auto px-3 py-2 divide-y divide-slate-100 text-xs"></div>
+  </aside>
+
+  <!-- Dedicated B2B Agent Portal View (#/agent) -->
+  <section id="agentPortalView" class="hidden min-h-screen bg-slate-100 text-slate-900">
+    <!-- Agent Login Card -->
+    <div id="agentLoginCard" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900">
+      <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6 space-y-4 border border-slate-200">
+        <div class="flex items-center gap-2">
+          <span class="bg-blue-600 text-white font-black px-2 py-1 rounded-lg text-xs">B2B</span>
+          <div>
+            <div class="text-base font-black text-slate-900 leading-none">Agent Portal</div>
+            <div class="text-[11px] text-slate-500">Original888 Partner Access</div>
+          </div>
+        </div>
+        <form id="agentLoginForm" onsubmit="submitAgentPortalLogin(event)" action="#/agent" method="post" autocomplete="on" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Agent ID</label>
+            <input id="agentUserInput" name="username" type="text" autocomplete="username" required placeholder="agent01" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-blue-600" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Password</label>
+            <input id="agentPassInput" name="password" type="password" autocomplete="current-password" required placeholder="Password" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-blue-600" />
+          </div>
+          <p id="agentLoginError" class="hidden text-xs text-rose-600 font-bold"></p>
+          <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-lg">Sign In to Agent Portal</button>
+        </form>
+        <button type="button" onclick="window.location.hash='#/home'; syncPortalMode();" class="w-full text-[11px] text-slate-500 hover:text-slate-900 font-semibold">← Back to Exchange</button>
+      </div>
+    </div>
+
+    <!-- Agent Dashboard -->
+    <div id="agentDashboard" class="hidden min-h-screen flex flex-col">
+      <div class="bg-blue-900 text-white px-4 py-3 flex items-center justify-between shadow">
+        <div class="flex items-center gap-2">
+          <span class="bg-white text-blue-900 font-black px-2 py-0.5 rounded text-xs">B2B</span>
+          <span class="font-extrabold text-sm">Agent Workspace</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span id="agentSessionBadge" class="bg-blue-800 px-2.5 py-1 rounded font-bold">agent01</span>
+          <button type="button" onclick="logoutUser()" class="bg-white text-blue-900 font-bold px-2.5 py-1 rounded">Logout</button>
+        </div>
+      </div>
+      <div class="max-w-5xl w-full mx-auto p-4 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+            <div class="text-[11px] font-bold text-slate-500">Available Credit (From Admin)</div>
+            <div id="agentCreditValue" class="text-xl font-black text-blue-700 mt-1">0.00</div>
+          </div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+            <div class="text-[11px] font-bold text-slate-500">Total Downline Clients</div>
+            <div id="agentClientsCount" class="text-xl font-black text-slate-900 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+            <div class="text-[11px] font-bold text-slate-500">Commission Rate</div>
+            <div class="text-xl font-black text-emerald-600 mt-1">2.0%</div>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+          <h3 class="text-sm font-black text-slate-900 mb-3">My Clients</h3>
+          <div id="agentClientsTable" class="overflow-x-auto text-xs"></div>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-sm font-black text-slate-900">Deposit / Withdraw Coins to User</h3>
+          <div class="grid sm:grid-cols-4 gap-2">
+            <select id="agentTargetUser" class="border border-slate-300 rounded-lg px-3 py-2 text-xs"></select>
+            <input id="agentTransferAmt" type="number" min="1" placeholder="Coins amount" class="border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+            <button type="button" onclick="agentTransferCoins('Deposit')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg px-3 py-2">Deposit to User</button>
+            <button type="button" onclick="agentTransferCoins('Withdraw')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-lg px-3 py-2">Withdraw from User</button>
+          </div>
+          <p class="text-[11px] text-slate-500">Rule: Admin ke paas unlimited coins (`∞`) hain; Admin sirf Agent ko coins de sakta hai; Agent apne balance se User ko Deposit/Withdraw kar sakta hai.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main id="exchangeMain" class="max-w-6xl mx-auto p-0 sm:p-2 space-y-2">
+    <!-- Sports Exchange View (Exact BlackDiamond9 / Original888 Mobile Layout) -->
+    <section id="viewHome" class="space-y-0 bg-white">
+      <div class="bg-black px-2.5 py-1.5 flex items-center gap-2 border-b border-zinc-900">
+        <span class="text-white text-lg">🔍</span>
+        <div class="flex-1 bg-zinc-800/80 text-zinc-200 text-xs italic px-3 py-1.5 rounded-sm truncate">BBL Special Bet</div>
+      </div>
+      <div class="bg-black px-2 py-2 grid grid-cols-2 gap-1.5 border-b border-zinc-900">
+        <button type="button" onclick="openMatchDetail('m1')" class="bg-[#263238] hover:bg-[#304048] text-white text-xs font-bold px-2.5 py-2 rounded-sm flex items-center gap-1.5 truncate">
+          <span class="text-slate-300">🏏</span>
+          <span class="truncate">Washington Freedom v ...</span>
+        </button>
+        <button type="button" onclick="openMatchDetail('m10')" class="bg-[#263238] hover:bg-[#304048] text-white text-xs font-bold px-2.5 py-2 rounded-sm flex items-center gap-1.5 truncate">
+          <span class="text-slate-300">🎾</span>
+          <span class="truncate">Yuzuki v Weightman</span>
+        </button>
+      </div>
+      <div class="bg-black text-white px-2 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar text-[11px] font-black tracking-tight border-b border-zinc-800">
+        <span class="text-rose-500 text-base shrink-0">✈</span>
+        <button type="button" onclick="switchView('casino')" class="whitespace-nowrap hover:text-amber-400">CRASH</button>
+        <span class="text-zinc-600">|</span>
+        <button type="button" onclick="switchView('casino')" class="whitespace-nowrap hover:text-amber-400">LOTTERY</button>
+        <span class="text-zinc-600">|</span>
+        <button type="button" onclick="setSportFilter('All')" class="whitespace-nowrap text-amber-400">SPORTS</button>
+        <span class="text-zinc-600">|</span>
+        <button type="button" onclick="switchView('casino')" class="whitespace-nowrap text-center leading-tight hover:text-amber-400">OUR<br/>CASINO</button>
+        <span class="text-zinc-600">|</span>
+        <button type="button" onclick="switchView('casino')" class="whitespace-nowrap text-center leading-tight hover:text-amber-400">LIVE<br/>CASINO</button>
+        <span class="text-zinc-600">|</span>
+        <button type="button" onclick="switchView('casino')" class="whitespace-nowrap hover:text-amber-400">SLOT</button>
+        <span class="text-zinc-600">|</span>
+        <button type="button" onclick="switchView('casino')" class="whitespace-nowrap hover:text-amber-400">FANTASY</button>
+      </div>
+      <div class="bg-[#2c3e50] text-white grid grid-cols-5 text-[10px] font-extrabold text-center border-b border-slate-700">
+        <button type="button" onclick="setSportFilter('Cricket')" class="py-2 px-1 flex flex-col items-center gap-0.5 bg-[#3b5268] border-b-2 border-amber-400"><span class="text-sm">🏏</span><span>CRICKET</span></button>
+        <button type="button" onclick="setSportFilter('Football')" class="py-2 px-1 flex flex-col items-center gap-0.5 hover:bg-[#3b5268]"><span class="text-sm">⚽</span><span>FOOTBALL</span></button>
+        <button type="button" onclick="setSportFilter('Tennis')" class="py-2 px-1 flex flex-col items-center gap-0.5 hover:bg-[#3b5268]"><span class="text-sm">🎾</span><span>TENNIS</span></button>
+        <button type="button" onclick="setSportFilter('Table Tennis')" class="py-2 px-1 flex flex-col items-center gap-0.5 hover:bg-[#3b5268]"><span class="text-sm">🏓</span><span class="truncate max-w-full">TABLE TENNIS</span></button>
+        <button type="button" onclick="setSportFilter('All')" class="py-2 px-1 flex flex-col items-center gap-0.5 hover:bg-[#3b5268]"><span class="text-sm">🎮</span><span>ESOCCER</span></button>
+      </div>
+      <div class="bg-white overflow-hidden"><div id="matchesList" class="divide-y divide-slate-200"></div></div>
+      <div class="bg-black p-1 pt-2"><div id="homeCasinoGrid" class="grid grid-cols-4 gap-1"></div></div>
     </section>
 
-    <!-- Match Detail View -->
     <section id="viewMatchDetail" class="hidden space-y-3">
       <button onclick="switchView('home')" class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg">← Back to Matches</button>
       <div id="matchDetailCard" class="bg-white rounded-xl p-4 shadow border border-slate-200"></div>
     </section>
 
-    <!-- Casino View -->
     <section id="viewCasino" class="hidden space-y-3">
       <div class="bg-white rounded-xl p-4 shadow border border-slate-200">
         <h2 class="text-base font-black mb-3">Casino & Card Lobby</h2>
@@ -99,7 +301,6 @@
       </div>
     </section>
 
-    <!-- History & Ledger View -->
     <section id="viewHistory" class="hidden space-y-3">
       <div class="bg-white rounded-xl p-4 shadow border border-slate-200">
         <h2 class="text-base font-black mb-2">My Prediction History</h2>
@@ -114,9 +315,12 @@
     <!-- Agent / Admin Panel -->
     <section id="viewPanel" class="hidden space-y-3">
       <div class="bg-white rounded-xl p-4 shadow border border-slate-200 space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between flex-wrap gap-2">
           <h2 id="panelHeading" class="text-base font-black">Panel</h2>
-          <span id="panelPoolInfo" class="text-xs font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded"></span>
+          <div class="flex items-center gap-2">
+            <span id="panelPoolInfo" class="text-xs font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded"></span>
+            <button type="button" onclick="exitAdminPortal()" class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1 rounded">Exit Portal</button>
+          </div>
         </div>
 
         <div class="grid sm:grid-cols-3 gap-2">
@@ -131,14 +335,91 @@
           <button onclick="processPanelTransfer('Deposit')" class="bg-emerald-600 text-white font-bold text-xs rounded-lg px-3 py-2">Deposit Coins</button>
           <button onclick="processPanelTransfer('Withdraw')" class="bg-rose-600 text-white font-bold text-xs rounded-lg px-3 py-2">Withdraw Coins</button>
         </div>
+        <p id="hierarchyRuleText" class="text-[11px] text-slate-500"></p>
       </div>
 
       <div class="bg-white rounded-xl p-4 shadow border border-slate-200">
         <h3 class="text-sm font-black mb-2">Pending Deposit / Withdraw Approvals</h3>
         <div id="pendingApprovalsList" class="space-y-2 text-xs"></div>
       </div>
+
+      <div class="bg-white rounded-xl p-4 shadow border border-slate-200 space-y-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h3 class="text-sm font-black">Account List & Market Analysis</h3>
+          <button type="button" onclick="openAddAccountModal()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded">Add Account</button>
+        </div>
+        <div id="adminClientsList" class="overflow-x-auto text-xs"></div>
+      </div>
+
+      <div id="multiLoginBox" class="hidden bg-white rounded-xl p-4 shadow border border-slate-200 space-y-3">
+        <h3 class="text-sm font-black">Multi Login Account</h3>
+        <div class="grid sm:grid-cols-3 gap-2 text-xs">
+          <input id="mlClientId" placeholder="Client ID" class="border rounded px-3 py-2" />
+          <input id="mlFullName" placeholder="Full Name" class="border rounded px-3 py-2" />
+          <input id="mlPassword" type="password" placeholder="Password" class="border rounded px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          ${['All','Dashboard','Market Analysis','User List','Insert User','Account Statement','Party Win Loss','Current Bets','General Lock','Casino Result','Live Casino Result','Our Casino','Events','Market Search Analysis','Login User Creation','Withdraw','Deposit','Credit Reference','User Info','User Password Change','User Lock','Bet Lock','Active User','Agent Assign'].map((p) => `
+            <label class="flex items-center gap-1.5 font-medium"><input type="checkbox" class="ml-priv" value="${p}" /><span>${p}</span></label>
+          `).join('')}
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="mlTxnPass" type="password" placeholder="Transaction Code" class="border rounded px-3 py-1.5 text-xs" />
+          <button type="button" onclick="saveMultiLoginAccount()" class="bg-emerald-600 text-white font-bold text-xs px-4 py-1.5 rounded">Submit</button>
+        </div>
+      </div>
     </section>
   </main>
+
+  <!-- SkyBook Action Modal (D / W / L / C / P / S) -->
+  <div id="skyActionModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-sm w-full max-w-md shadow-2xl overflow-hidden border border-slate-300">
+      <div class="bg-black text-white px-4 py-2.5 flex items-center justify-between">
+        <h3 id="skyActionTitle" class="font-bold text-sm">Action</h3>
+        <button type="button" onclick="closeModal('skyActionModal')" class="text-white font-bold text-lg leading-none">×</button>
+      </div>
+      <div id="skyActionBody" class="p-4 space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Add Account Modal (Agent / User + Commission + Partnership) -->
+  <div id="addAccountModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-sm w-full max-w-2xl shadow-2xl overflow-hidden border border-slate-300 max-h-[90vh] flex flex-col">
+      <div class="bg-black text-white px-4 py-2.5 flex items-center justify-between">
+        <h3 class="font-bold text-sm">Add Account</h3>
+        <button type="button" onclick="closeModal('addAccountModal')" class="text-white font-bold text-lg leading-none">×</button>
+      </div>
+      <form onsubmit="submitAddAccountModal(event)" class="p-4 space-y-3 overflow-y-auto text-xs">
+        <div class="grid sm:grid-cols-2 gap-3">
+          <input id="accClientName" required placeholder="Client Username (e.g. agent02)" class="border rounded px-3 py-2" />
+          <input id="accPassword" type="password" required placeholder="User Password" class="border rounded px-3 py-2" />
+          <input id="accFullName" placeholder="Full Name" class="border rounded px-3 py-2" />
+          <input id="accPhone" placeholder="Phone Number" class="border rounded px-3 py-2" />
+          <select id="accType" class="border rounded px-3 py-2 font-bold">
+            <option value="Agent">Agent</option>
+            <option value="User">User</option>
+          </select>
+          <input id="accCreditRef" type="number" min="0" placeholder="Credit Reference" class="border rounded px-3 py-2" />
+        </div>
+        <div class="bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-sm">Commission Settings</div>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="accCommUpline" type="number" value="0" placeholder="Upline" class="border rounded px-2 py-1.5" />
+          <input id="accCommDownline" type="number" value="0" placeholder="Downline" class="border rounded px-2 py-1.5" />
+          <input id="accCommOur" type="number" value="0" placeholder="Our" class="border rounded px-2 py-1.5" />
+        </div>
+        <div class="bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-sm">Partnership</div>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="accPartUpline" type="number" value="0" placeholder="Upline" class="border rounded px-2 py-1.5" />
+          <input id="accPartDownline" type="number" value="0" placeholder="Downline" class="border rounded px-2 py-1.5" />
+          <input id="accPartOur" type="number" value="0" placeholder="Our" class="border rounded px-2 py-1.5" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <input id="accTxnPass" type="password" required placeholder="Transaction Password" class="border rounded px-3 py-2" />
+          <button type="submit" class="bg-black text-white font-bold px-4 py-2 rounded">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Prediction Slip -->
   <aside id="betSlip" class="hidden fixed bottom-16 right-3 left-3 sm:left-auto sm:w-96 bg-slate-950 text-white rounded-2xl shadow-2xl border border-amber-400/50 p-3 z-40">
@@ -163,9 +444,7 @@
       <span>Est. Profit/Loss: <strong id="slipPnl" class="text-emerald-400">0.00</strong></span>
       <span id="slipRuleNote" class="text-amber-300">Min 100 P/L</span>
     </div>
-    <button id="placeBetBtn" onclick="placePrediction()" class="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 font-black text-xs py-2 rounded-lg">
-      Place Prediction
-    </button>
+    <button id="placeBetBtn" onclick="placePrediction()" class="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 font-black text-xs py-2 rounded-lg">Place Prediction</button>
   </aside>
 
   <!-- Floating WhatsApp Button -->
@@ -183,242 +462,111 @@
         <h3 class="font-black text-sm">Sign In to Original888</h3>
         <button onclick="closeLoginModal()" class="text-slate-500 font-bold">✕</button>
       </div>
-      <input id="loginIdInput" placeholder="User ID" class="w-full border rounded-lg px-3 py-2 text-xs" />
-      <input id="loginPassInput" type="password" placeholder="Password" class="w-full border rounded-lg px-3 py-2 text-xs" />
-      <p id="loginError" class="hidden text-xs text-rose-600 font-bold"></p>
-      <button onclick="submitLogin()" class="w-full bg-slate-900 text-white font-bold text-xs py-2.5 rounded-lg">Login</button>
+      <form onsubmit="submitLogin(event)" action="#login" method="post" autocomplete="on" class="space-y-3">
+        <input id="loginIdInput" name="username" type="text" autocomplete="username" required placeholder="User ID" class="w-full border rounded-lg px-3 py-2 text-xs" />
+        <input id="loginPassInput" name="password" type="password" autocomplete="current-password" required placeholder="Password" class="w-full border rounded-lg px-3 py-2 text-xs" />
+        <p id="loginError" class="hidden text-xs text-rose-600 font-bold"></p>
+        <button type="submit" class="w-full bg-slate-900 text-white font-bold text-xs py-2.5 rounded-lg">Login</button>
+      </form>
     </div>
   </div>
 
-  <!-- Deposit Modal -->
-  <div id="depositModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-md p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="font-black text-sm">Deposit Request (Agent Approval)</h3>
-        <button onclick="closeModal('depositModal')" class="text-slate-500 font-bold">✕</button>
+  <!-- Register Modal -->
+  <div id="registerModal" class="hidden fixed inset-0 bg-[#111820] z-50 flex flex-col items-center justify-center p-4">
+    <button type="button" onclick="closeModal('registerModal')" aria-label="Close Register" class="fixed top-4 right-4 text-white/70 hover:text-white text-2xl font-bold leading-none">×</button>
+    <div class="w-full max-w-sm space-y-5">
+      <div class="flex flex-col items-center leading-none">
+        <span class="text-amber-400 text-2xl">♛</span>
+        <span class="font-black text-2xl tracking-wide text-amber-400 mt-0.5">ORIGINAL<span class="text-white">888</span></span>
       </div>
-      <div class="grid grid-cols-3 gap-1.5 text-xs font-bold">
-        <button type="button" onclick="selectDepositMethod('BANK (5% Bonus)')" class="dep-tab bg-slate-900 text-white py-2 rounded-lg">BANK (5%)</button>
-        <button type="button" onclick="selectDepositMethod('UPI')" class="dep-tab bg-slate-200 text-slate-800 py-2 rounded-lg">UPI</button>
-        <button type="button" onclick="selectDepositMethod('WHATSAPP')" class="dep-tab bg-emerald-600 text-white py-2 rounded-lg">WhatsApp</button>
-      </div>
-      <input id="depositAmount" type="number" min="100" placeholder="Enter Amount (INR / Coins)" class="w-full border rounded-lg px-3 py-2 text-xs" />
-      <div class="grid grid-cols-4 gap-1.5 text-[11px] font-bold">
-        <button type="button" onclick="addDepositAmt(500)" class="bg-slate-100 py-1.5 rounded">+500</button>
-        <button type="button" onclick="addDepositAmt(1000)" class="bg-slate-100 py-1.5 rounded">+1000</button>
-        <button type="button" onclick="addDepositAmt(5000)" class="bg-slate-100 py-1.5 rounded">+5000</button>
-        <button type="button" onclick="document.getElementById('depositAmount').value=''" class="bg-rose-50 text-rose-600 py-1.5 rounded">Clear</button>
-      </div>
-      <input id="depositRef" placeholder="UTR / Reference (optional)" class="w-full border rounded-lg px-3 py-2 text-xs" />
-      <button onclick="submitUserRequest('Deposit')" class="w-full bg-emerald-600 text-white font-black text-xs py-2.5 rounded-lg">Submit Deposit Request</button>
-    </div>
-  </div>
-
-  <!-- Withdraw Modal -->
-  <div id="withdrawModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-md p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="font-black text-sm">Withdraw Request (Agent Approval)</h3>
-        <button onclick="closeModal('withdrawModal')" class="text-slate-500 font-bold">✕</button>
-      </div>
-      <div class="bg-slate-900 text-amber-300 text-xs font-bold px-3 py-2 rounded-lg">
-        Cashable Balance: <span id="withdrawCashable">0.00</span>
-      </div>
-      <select id="withdrawProvider" class="w-full border rounded-lg px-3 py-2 text-xs">
-        <option>Bank Transfer - Option 1</option>
-        <option>UPI - Option 2</option>
-        <option>IMPS - Option 3</option>
-      </select>
-      <input id="withdrawAccount" placeholder="Account / UPI ID" class="w-full border rounded-lg px-3 py-2 text-xs" />
-      <input id="withdrawAmount" type="number" min="100" placeholder="Withdraw Amount" class="w-full border rounded-lg px-3 py-2 text-xs" />
-      <button onclick="submitUserRequest('Withdraw')" class="w-full bg-rose-600 text-white font-black text-xs py-2.5 rounded-lg">Submit Withdraw Request</button>
-    </div>
-  </div>
-
-  <!-- Profile Drawer -->
-  <div id="profileDrawer" class="hidden fixed inset-0 bg-black/60 z-50 flex justify-end">
-    <div class="bg-white w-80 max-w-full h-full p-4 overflow-y-auto space-y-3">
-      <div class="flex items-center justify-between border-b pb-2">
-        <div id="drawerUserTitle" class="font-black text-sm">Guest</div>
-        <button onclick="closeModal('profileDrawer')" class="font-bold text-slate-500">✕</button>
-      </div>
-      <div class="bg-slate-100 rounded-xl p-3 space-y-1 text-xs">
-        <div class="flex justify-between"><span>Balance</span><strong id="drawerBal">0.00</strong></div>
-        <div class="flex justify-between"><span>Bonus</span><strong>0.00</strong></div>
-        <div class="flex justify-between"><span>Net Exposure</span><strong id="drawerExp">0.00</strong></div>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button onclick="closeModal('profileDrawer'); openDepositModal();" class="bg-emerald-600 text-white font-bold text-xs py-2 rounded-lg">Deposit</button>
-        <button onclick="closeModal('profileDrawer'); openWithdrawModal();" class="bg-rose-600 text-white font-bold text-xs py-2 rounded-lg">Withdraw</button>
-      </div>
-      <div class="text-xs space-y-1.5 border-t pt-2">
-        <button onclick="closeModal('profileDrawer'); switchView('history');" class="w-full text-left py-1.5 px-2 rounded hover:bg-slate-100 font-semibold">Transaction & Bet History</button>
-        <button onclick="showToast('Rules: Virtual coins only. Min 100 P/L.')" class="w-full text-left py-1.5 px-2 rounded hover:bg-slate-100 font-semibold">Rules & Regulations</button>
-        <button onclick="logoutUser()" class="w-full text-left py-1.5 px-2 rounded hover:bg-rose-50 text-rose-600 font-bold">Sign Out</button>
+      <div class="bg-white rounded-md shadow-2xl p-6 space-y-4">
+        <h3 class="text-center text-2xl font-semibold text-slate-900">Register 👇</h3>
+        <form onsubmit="submitRegister(event)" autocomplete="on" class="space-y-3">
+          <div class="flex items-stretch border border-slate-300 rounded overflow-hidden">
+            <input id="regUsername" name="username" type="text" autocomplete="username" required placeholder="Username" class="flex-1 px-3 py-2.5 text-sm text-slate-900 focus:outline-none" />
+            <span class="bg-slate-200 px-3 flex items-center justify-center text-slate-700 text-sm">👤</span>
+          </div>
+          <div class="flex items-stretch border border-slate-300 rounded overflow-hidden">
+            <input id="regPassword" name="new-password" type="password" autocomplete="new-password" required placeholder="Password" class="flex-1 px-3 py-2.5 text-sm text-slate-900 focus:outline-none" />
+            <span class="bg-slate-200 px-3 flex items-center justify-center text-slate-700 text-sm">🔑</span>
+          </div>
+          <div class="flex items-stretch border border-slate-300 rounded overflow-hidden">
+            <input id="regConfirmPassword" name="confirm-password" type="password" autocomplete="new-password" required placeholder="Confirm Password" class="flex-1 px-3 py-2.5 text-sm text-slate-900 focus:outline-none" />
+            <span class="bg-slate-200 px-3 flex items-center justify-center text-slate-700 text-sm">🔑</span>
+          </div>
+          <div class="flex items-stretch border border-slate-300 rounded overflow-hidden">
+            <input id="regEmail" name="email" type="email" autocomplete="email" required placeholder="Email address" class="flex-1 px-3 py-2.5 text-sm text-slate-900 focus:outline-none" />
+            <button type="button" id="verifyEmailBtn" onclick="verifyRegEmail()" class="bg-[#8b8e91] hover:bg-[#737679] text-white text-xs font-bold px-3.5 whitespace-nowrap">Verify Email</button>
+          </div>
+          <p id="regError" class="hidden text-xs text-rose-600 font-bold text-center"></p>
+          <p id="regSuccess" class="hidden text-xs text-emerald-600 font-bold text-center"></p>
+          <button type="submit" class="w-full bg-[#5c5c5c] hover:bg-[#444444] text-white font-bold text-sm py-2.5 rounded flex items-center justify-between px-4">
+            <span class="flex-1 text-center">Register</span>
+            <span>↪</span>
+          </button>
+        </form>
+        <div class="text-center text-xs font-bold text-slate-900 pt-1">
+          Already have User? <button type="button" onclick="closeModal('registerModal'); handleAuthClick();" class="text-blue-600 hover:underline">Login here</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'original888_v4';
-    const MOCK_MATCHES = [
-      {
-        id: 'm0',
-        sport: 'Cricket',
-        name: 'Twenty20 Big Bash',
-        scheduleDay: 'Saturday',
-        scheduleTime: '2:40 PM',
-        isLive: false,
-        badges: ['MO', 'BM'],
-        odds: { t1b: '-', t2b: '-' },
-        volumes: { t1: '', t2: '' },
-        scorecard: {
-          team1: 'STR', score1: '0/0 (0.0)',
-          team2: 'SCO', score2: '0/0 (0.0)',
-          statusText: 'UPCOMING MATCH', crr: '0.00', subStatus: 'SCHEDULED',
-          partnership: '0 (0)', lastWicket: 'N/A',
-          overs: [{ label: 'Over 1', balls: ['-', '-', '-', '-', '-', '-'] }],
-          batsmen: [],
-          bowler: { name: 'TBD', o: '0.0', r: 0, m: 0, w: 0, eco: '0.00' }
-        },
-        bookmakerSuspended: true,
-        markets: {
-          matchOdds: [
-            { name: 'Team 1', back: '1.90', backVol: '120K', lay: '1.95', layVol: '95K' },
-            { name: 'Team 2', back: '2.05', backVol: '110K', lay: '2.12', layVol: '88K' },
-          ],
-          bookmaker: [
-            { name: 'Team 1', back: '1.88', lay: '1.92' },
-            { name: 'Team 2', back: '2.02', lay: '2.08' },
-          ],
-          fancy: [
-            { name: '6 Over Runs', line: '48', yes: '1.85', no: '1.95' },
-          ]
-        }
-      },
-      {
-        id: 'm1',
-        sport: 'Cricket',
-        name: 'Australia v New Zealand',
-        scheduleDay: 'Thursday',
-        scheduleTime: '6:00 AM',
-        isLive: true,
-        badges: ['MO', 'BM', 'F'],
-        odds: { t1b: '3.20', t2b: '6.00' },
-        volumes: { t1: '308K', t2: '190K' },
-        scorecard: {
-          team1: 'NZ', score1: '384/10 (131.3)',
-          team2: 'AUS', score2: '108/2 (41.0)',
-          statusText: 'OVER CHANGE', crr: '2.63', subStatus: 'AUS trail by 276 runs • STUMP DAY 2',
-          partnership: '49 (115)', lastWicket: 'Jack Clayton 11 (48)',
-          overs: [
-            { label: 'Over 41', balls: ['0', '0', '0', '0', '0', '0'] },
-            { label: 'Over 40', balls: ['0', '0', '0', '0', '0', '0'] }
-          ],
-          batsmen: [
-            { name: 'Travis Head', strike: true, r: 65, b: 98, fours: 6, sixes: 2, sr: '66.33' },
-            { name: 'Steve Smith', strike: false, r: 23, b: 73, fours: 2, sixes: 0, sr: '31.51' }
-          ],
-          bowler: { name: 'Spin Attack', o: '0.0', r: 0, m: 0, w: 0, eco: '0.00' }
-        },
-        bookmakerSuspended: true,
-        markets: {
-          matchOdds: [
-            { name: 'Australia', back: '3.20', backVol: '207K', lay: '3.25', layVol: '169K' },
-            { name: 'New Zealand', back: '6.00', backVol: '63K', lay: '6.20', layVol: '716K' },
-            { name: 'The Draw', back: '1.89', backVol: '115K', lay: '1.91', layVol: '464K' },
-          ],
-          bookmaker: [
-            { name: 'Australia', back: '3.15', lay: '3.30' },
-            { name: 'New Zealand', back: '5.90', lay: '6.30' },
-          ],
-          fancy: [
-            { name: 'AUS 1st Inns Total', line: '245', yes: '1.88', no: '1.92' },
-            { name: 'Travis Head 100 Runs', line: 'YES', yes: '2.40', no: '1.55' },
-          ]
-        }
-      },
-      {
-        id: 'm2',
-        sport: 'Cricket',
-        name: 'South Africa v England',
-        scheduleDay: 'Thursday',
-        scheduleTime: '1:30 PM',
-        isLive: true,
-        badges: ['MO', 'BM', 'F'],
-        odds: { t1b: '13.00', t2b: '1.12' },
-        volumes: { t1: '291K', t2: '21473K' },
-        scorecard: {
-          team1: 'SA', score1: '212/6 (46.2)',
-          team2: 'ENG', score2: '289/5 (50.0)',
-          statusText: 'LIVE INNINGS', crr: '4.58', subStatus: 'SA need 78 runs in 22 balls',
-          partnership: '34 (26)', lastWicket: 'H. Klaasen 42 (29)',
-          overs: [
-            { label: 'Over 46', balls: ['4', '1', '6', '0', '2', 'W'] },
-            { label: 'Over 45', balls: ['1', '1', '4', '1', '0', '1'] }
-          ],
-          batsmen: [
-            { name: 'D. Miller', strike: true, r: 51, b: 31, fours: 4, sixes: 3, sr: '164.51' },
-            { name: 'M. Jansen', strike: false, r: 12, b: 9, fours: 1, sixes: 0, sr: '133.33' }
-          ],
-          bowler: { name: 'J. Archer', o: '8.2', r: 49, m: 0, w: 2, eco: '5.88' }
-        },
-        bookmakerSuspended: false,
-        markets: {
-          matchOdds: [
-            { name: 'South Africa', back: '13.00', backVol: '291K', lay: '14.50', layVol: '110K' },
-            { name: 'England', back: '1.12', backVol: '21473K', lay: '1.14', layVol: '8900K' },
-          ],
-          bookmaker: [
-            { name: 'South Africa', back: '12.50', lay: '14.00' },
-            { name: 'England', back: '1.11', lay: '1.13' },
-          ],
-          fancy: [
-            { name: 'SA 50 Over Runs', line: '252', yes: '1.82', no: '1.98' },
-          ]
-        }
-      },
-      {
-        id: 'm5',
-        sport: 'Cricket',
-        name: 'Trinbago Knight Riders v St Lucia Kings SRL',
-        scheduleDay: 'Friday',
-        scheduleTime: '11:30 PM',
-        isLive: true,
-        badges: ['P'],
-        odds: { t1b: '1.37', t2b: '3.05' },
-        volumes: { t1: '0.00K', t2: '0.00K' },
-        scorecard: {
-          team1: 'TKR', score1: '164/4 (17.1)',
-          team2: 'SLK', score2: '168/6 (20.0)',
-          statusText: 'SRL LIVE', crr: '9.53', subStatus: 'TKR need 5 runs in 17 balls',
-          partnership: '28 (15)', lastWicket: 'N. Pooran 38 (21)',
-          overs: [{ label: 'Over 17', balls: ['6', '1', '2', '4', '0', '1'] }],
-          batsmen: [
-            { name: 'A. Russell', strike: true, r: 29, b: 14, fours: 2, sixes: 3, sr: '207.14' },
-            { name: 'K. Pollard', strike: false, r: 16, b: 12, fours: 1, sixes: 1, sr: '133.33' }
-          ],
-          bowler: { name: 'A. Joseph', o: '3.1', r: 31, m: 0, w: 1, eco: '9.78' }
-        },
-        bookmakerSuspended: false,
-        markets: {
-          matchOdds: [
-            { name: 'Trinbago Knight Riders', back: '1.37', backVol: '140K', lay: '1.41', layVol: '92K' },
-            { name: 'St Lucia Kings', back: '3.05', backVol: '85K', lay: '3.20', layVol: '61K' },
-          ],
-          bookmaker: [
-            { name: 'Trinbago Knight Riders', back: '1.36', lay: '1.40' },
-            { name: 'St Lucia Kings', back: '3.00', lay: '3.15' },
-          ],
-          fancy: []
-        }
-      },
-      { id: 'm9', sport: 'Football', name: 'Arsenal v Chelsea', scheduleDay: 'Today', scheduleTime: '8:00 PM', isLive: true, badges: ['MO', 'BM'], odds: { t1b: '1.92', t2b: '4.10' }, volumes: { t1: '184K', t2: '140K' }, bookmakerSuspended: false, markets: { matchOdds: [{ name: 'Arsenal', back: '1.92', backVol: '184K', lay: '1.96', layVol: '120K' }, { name: 'Chelsea', back: '4.10', backVol: '140K', lay: '4.25', layVol: '98K' }, { name: 'The Draw', back: '3.60', backVol: '72K', lay: '3.75', layVol: '54K' }], bookmaker: [], fancy: [] } },
-      { id: 'm10', sport: 'Tennis', name: 'C. Alcaraz v J. Sinner', scheduleDay: 'Saturday', scheduleTime: '6:00 PM', isLive: false, badges: ['MO'], odds: { t1b: '1.78', t2b: '2.22' }, volumes: { t1: '64K', t2: '71K' }, bookmakerSuspended: false, markets: { matchOdds: [{ name: 'C. Alcaraz', back: '1.78', backVol: '64K', lay: '1.84', layVol: '45K' }, { name: 'J. Sinner', back: '2.22', backVol: '71K', lay: '2.30', layVol: '50K' }], bookmaker: [], fancy: [] } },
-      { id: 'm11', sport: 'Table Tennis', name: 'F. Lebrun v W. Chuqin', scheduleDay: 'Today', scheduleTime: '3:30 PM', isLive: true, badges: ['MO', 'F'], odds: { t1b: '2.45', t2b: '1.62' }, volumes: { t1: '19K', t2: '28K' }, bookmakerSuspended: false, markets: { matchOdds: [{ name: 'F. Lebrun', back: '2.45', backVol: '19K', lay: '2.55', layVol: '14K' }, { name: 'W. Chuqin', back: '1.62', backVol: '28K', lay: '1.70', layVol: '21K' }], bookmaker: [], fancy: [] } },
+    const ADMIN_SPORTS_MENU = [
+      { name: 'Football', subs: ['Premier League', 'La Liga', 'Champions League'] },
+      { name: 'Tennis', subs: ['ATP Tour', 'WTA Tour', 'Grand Slam'] },
+      { name: 'Mixed Martial Arts', subs: ['UFC Fight Night', 'Bellator'] },
+      { name: 'Cricket', subs: ['Test Matches', 'Twenty20 Big Bash', 'ODI Series'] },
+      { name: 'Golf', subs: ['PGA Tour', 'DP World Tour'] },
+      { name: 'Boxing', subs: ['Heavyweight Bouts', 'Title Fights'] },
+      { name: 'Beach Volleyball', subs: ['Pro Beach Tour'] },
+      { name: 'Table Tennis', subs: ['WTT Contender', 'Elite Series'] },
+      { name: 'Futsal', subs: ['UEFA Futsal'] },
+      { name: 'Horse Racing', subs: ['UK & IRE Cards', 'Australia Racing'] },
+      { name: 'E Games', subs: ['Virtual Football', 'Cyber Cricket'] },
+      { name: 'Basketball', subs: ['NBA', 'EuroLeague'] },
+      { name: 'MotoGP', subs: ['Grand Prix Qualifying', 'Race Winner'] },
+      { name: 'Chess', subs: ['World Championship', 'Rapid Tour'] },
+      { name: 'Volleyball', subs: ['Nations League'] },
+      { name: 'Ice Hockey', subs: ['NHL', 'KHL'] },
+      { name: 'Badminton', subs: ['BWF Super 1000'] },
+      { name: 'Cycling', subs: ['Tour de France'] },
+      { name: 'Motorbikes', subs: ['Superbike World'] },
+      { name: 'Athletics', subs: ['Diamond League'] },
+      { name: 'Basketball 3X3', subs: ['FIBA 3x3 World Tour'] },
+      { name: 'Sumo', subs: ['Grand Sumo Tournament'] },
     ];
 
-    const CASINO_GAMES = ['Teen Patti 20-20', 'Lucky 6', 'Bollywood Casino', 'Sic Bo', 'Poker 6', 'Baccarat', 'Andar Bahar', 'Dragon Tiger'];
+    const CASINO_GAMES = [
+      { name: 'LUCKY 6', bg: 'from-emerald-900 to-green-600', icon: '🍀' },
+      { name: 'BOLLYWOOD CASINO 2', bg: 'from-purple-950 to-fuchsia-700', icon: '🎬' },
+      { name: 'INSTANT TEENPATTI 3.0', bg: 'from-red-900 to-amber-600', icon: '🃏' },
+      { name: 'SIC BO', bg: 'from-amber-900 to-yellow-600', icon: '🎲' },
+      { name: 'TEENPATTI 1-DAY', bg: 'from-emerald-800 to-teal-600', icon: '🂡' },
+      { name: '20-20 TEENPATTI', bg: 'from-green-900 to-emerald-600', icon: '🂱' },
+      { name: 'TEENPATTI TEST', bg: 'from-teal-900 to-emerald-700', icon: '🃁' },
+      { name: 'OPEN TEENPATTI', bg: 'from-emerald-950 to-green-700', icon: '🃑' },
+      { name: 'POKER 1-DAY', bg: 'from-slate-900 to-emerald-800', icon: '♠' },
+      { name: 'POKER 20-20', bg: 'from-zinc-900 to-amber-700', icon: '♥' },
+      { name: 'POKER 6 PLAYER', bg: 'from-slate-900 to-cyan-800', icon: '♦' },
+      { name: 'BACCARAT', bg: 'from-red-950 to-rose-700', icon: '👑' },
+    ];
+
+    const STORAGE_KEY = 'original888_state_v1';
+
+    const MOCK_MATCHES = [
+      { id: 'm1', sport: 'Cricket', name: 'Australia v New Zealand', scheduleDay: 'Thursday', scheduleTime: '6:00 AM', isLive: true, odds: { t1b: '3.20', t2b: '6.00' }, markets: { matchOdds: [{ name: 'Australia', back: '3.20', backVol: '207K', lay: '3.25', layVol: '169K' }, { name: 'New Zealand', back: '6.00', backVol: '63K', lay: '6.20', layVol: '716K' }, { name: 'The Draw', back: '1.89', backVol: '115K', lay: '1.91', layVol: '464K' }], bookmaker: [{ name: 'Australia', back: '3.15', lay: '3.30' }, { name: 'New Zealand', back: '5.90', lay: '6.30' }], fancy: [] } },
+      { id: 'm2', sport: 'Cricket', name: 'South Africa v England', scheduleDay: 'Thursday', scheduleTime: '1:30 PM', isLive: true, odds: { t1b: '13.00', t2b: '1.12' }, markets: { matchOdds: [{ name: 'South Africa', back: '13.00', backVol: '291K', lay: '14.50', layVol: '110K' }, { name: 'England', back: '1.12', backVol: '21473K', lay: '1.14', layVol: '8900K' }], bookmaker: [], fancy: [] } },
+      { id: 'm9', sport: 'Football', name: 'Arsenal v Chelsea', scheduleDay: 'Today', scheduleTime: '8:00 PM', isLive: true, odds: { t1b: '1.92', t2b: '4.10' }, markets: { matchOdds: [{ name: 'Arsenal', back: '1.92', backVol: '184K', lay: '1.96', layVol: '120K' }, { name: 'Chelsea', back: '4.10', backVol: '140K', lay: '4.25', layVol: '98K' }], bookmaker: [], fancy: [] } },
+      { id: 'm10', sport: 'Tennis', name: 'C. Alcaraz v J. Sinner', scheduleDay: 'Saturday', scheduleTime: '6:00 PM', isLive: false, odds: { t1b: '1.78', t2b: '2.22' }, markets: { matchOdds: [{ name: 'C. Alcaraz', back: '1.78', backVol: '64K', lay: '1.84', layVol: '45K' }, { name: 'J. Sinner', back: '2.22', backVol: '71K', lay: '2.30', layVol: '50K' }], bookmaker: [], fancy: [] } },
+      { id: 'm11', sport: 'Table Tennis', name: 'F. Lebrun v W. Chuqin', scheduleDay: 'Today', scheduleTime: '3:30 PM', isLive: true, odds: { t1b: '2.45', t2b: '1.62' }, markets: { matchOdds: [{ name: 'F. Lebrun', back: '2.45', backVol: '19K', lay: '2.55', layVol: '14K' }, { name: 'W. Chuqin', back: '1.62', backVol: '28K', lay: '1.70', layVol: '21K' }], bookmaker: [], fancy: [] } },
+    ];
+
+    let expandedAdminSports = {};
+    let selectedAdminSportFilter = '';
+    let activeActionTargetId = null;
+    let __regEmailVerified = false;
 
     let state = {
       currentUserId: null,
@@ -426,9 +574,9 @@
       depositMethod: 'BANK (5% Bonus)',
       slip: null,
       users: [
-        { id: 'user01', password: 'user123', role: 'User', balance: 0 },
-        { id: 'agent01', password: 'agent123', role: 'Agent', balance: 0 },
-        { id: 'admin01', password: 'admin123', role: 'Admin', balance: 0 },
+        { id: 'user01', password: 'user123', role: 'User', balance: 0, exposureLimit: 0, active: true, betActive: true, uplineId: 'agent01' },
+        { id: 'agent01', password: 'agent123', role: 'Agent', balance: 0, exposureLimit: 0, active: true, betActive: true, uplineId: 'admin01' },
+        { id: 'admin01', password: 'admin123', role: 'Admin', balance: Infinity, exposureLimit: 0, active: true, betActive: true, uplineId: null },
       ],
       history: [],
       ledger: [],
@@ -438,16 +586,54 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) state = { ...state, ...JSON.parse(raw) };
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
       } catch (e) {}
+      const admin = state.users.find((u) => u.role === 'Admin');
+      if (admin) admin.balance = Infinity;
     }
 
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      try {
+        const serializable = {
+          ...state,
+          users: state.users.map((u) => (u.role === 'Admin' ? { ...u, balance: -1 } : u)),
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
+      } catch (e) {}
     }
 
     function currentUser() {
-      return state.users.find((u) => u.id === state.currentUserId) || null;
+      const u = state.users.find((u) => u.id === state.currentUserId) || null;
+      if (u && u.role === 'Admin') u.balance = Infinity;
+      return u;
+    }
+
+    function formatCoins(val, isAdmin = false) {
+      if (isAdmin || val === Infinity || val < 0) return 'Unlimited (∞)';
+      return (Number(val) || 0).toFixed(2);
+    }
+
+    function canActorTransfer(actor, target, type) {
+      if (!actor || !target) return { ok: false, msg: 'Invalid account' };
+      if (actor.role === 'Admin') {
+        if (target.role !== 'Agent') {
+          return { ok: false, msg: 'Admin sirf Agent ko coins de sakta hai; User ke coins Agent handle karega' };
+        }
+        return { ok: true };
+      }
+      if (actor.role === 'Agent') {
+        if (target.role !== 'User') {
+          return { ok: false, msg: 'Agent sirf User ko Deposit/Withdraw kar sakta hai' };
+        }
+        if (type === 'Deposit' && actor.balance <= 0) {
+          return { ok: false, msg: 'Agent balance 0 hai — pehle Admin se coins lein' };
+        }
+        return { ok: true };
+      }
+      return { ok: false, msg: 'Permission denied' };
     }
 
     function showToast(msg) {
@@ -455,19 +641,438 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function toggleTopDropdown(id) {
+      const el = document.getElementById(id);
+      const wasOpen = el && !el.classList.contains('hidden');
+      closeTopDropdowns();
+      if (el && !wasOpen) el.classList.remove('hidden');
+    }
+
+    function closeTopDropdowns() {
+      ['liveMarketMenu', 'virtualMarketMenu', 'reportsMenu', 'adminUserMenu'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    function openAddAccountModal() {
+      const actor = currentUser();
+      const sel = document.getElementById('accType');
+      if (sel) {
+        if (actor && actor.role === 'Agent') {
+          sel.value = 'User';
+          sel.disabled = true;
+        } else {
+          sel.disabled = false;
+        }
+      }
+      document.getElementById('addAccountModal').classList.remove('hidden');
+    }
+
+    function submitAddAccountModal(event) {
+      if (event) event.preventDefault();
+      const actor = currentUser();
+      if (!actor || (actor.role !== 'Admin' && actor.role !== 'Agent')) return;
+      const id = document.getElementById('accClientName').value.trim().toLowerCase();
+      const password = document.getElementById('accPassword').value;
+      const requestedRole = document.getElementById('accType').value;
+      const role = actor.role === 'Agent' ? 'User' : requestedRole;
+      if (!id || state.users.some((u) => u.id === id)) {
+        showToast('Invalid or duplicate account ID');
+        return;
+      }
+      state.users.push({
+        id,
+        password,
+        role,
+        balance: 0,
+        exposureLimit: 0,
+        active: true,
+        betActive: true,
+        uplineId: actor.id,
+      });
+      saveState();
+      closeModal('addAccountModal');
+      renderPanel();
+      showToast(`Created ${role} account: ${id}`);
+    }
+
+    function openActionModal(code, targetId) {
+      const actor = currentUser();
+      const target = state.users.find((u) => u.id === targetId);
+      if (!actor || !target) return;
+      activeActionTargetId = targetId;
+      const body = document.getElementById('skyActionBody');
+      const title = document.getElementById('skyActionTitle');
+
+      if (code === 'D' || code === 'W') {
+        const check = canActorTransfer(actor, target, code === 'D' ? 'Deposit' : 'Withdraw');
+        if (!check.ok) {
+          showToast(check.msg);
+          return;
+        }
+        const isDep = code === 'D';
+        title.textContent = isDep ? 'Deposit' : 'Withdraw';
+        const actorBalLabel = formatCoins(actor.balance, actor.role === 'Admin');
+        const targetBalLabel = formatCoins(target.balance, target.role === 'Admin');
+        body.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-[10px] text-slate-500">From (${actor.id})</label><input readonly value="${actorBalLabel}" class="w-full border bg-slate-100 rounded px-2.5 py-1.5 font-bold" /></div>
+            <div><label class="text-[10px] text-slate-500">To (${target.id})</label><input readonly value="${targetBalLabel}" class="w-full border bg-slate-100 rounded px-2.5 py-1.5 font-bold" /></div>
+          </div>
+          <input id="actAmt" type="number" min="1" placeholder="Amount" class="w-full border rounded px-2.5 py-1.5" />
+          <input id="actRemark" placeholder="Remark" class="w-full border rounded px-2.5 py-1.5" />
+          <input id="actTxn" type="password" placeholder="Transaction Password" class="w-full border rounded px-2.5 py-1.5" />
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal('skyActionModal')" class="bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded">← BACK</button>
+            <button type="button" onclick="executeDW('${isDep ? 'Deposit' : 'Withdraw'}')" class="bg-black text-white font-bold px-4 py-1.5 rounded">submit →</button>
+          </div>
+        `;
+      } else if (code === 'L') {
+        title.textContent = 'Exposure Limit';
+        body.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-[10px] text-slate-500">Old Limit</label><input readonly value="${(target.exposureLimit || 0).toFixed(2)}" class="w-full border bg-slate-100 rounded px-2.5 py-1.5" /></div>
+            <div><label class="text-[10px] text-slate-500">New Limit</label><input id="actNewLimit" type="number" min="0" value="${target.exposureLimit || 0}" class="w-full border rounded px-2.5 py-1.5" /></div>
+          </div>
+          <input id="actTxn" type="password" placeholder="Transaction Password" class="w-full border rounded px-2.5 py-1.5" />
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal('skyActionModal')" class="bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded">← BACK</button>
+            <button type="button" onclick="executeLimit()" class="bg-black text-white font-bold px-4 py-1.5 rounded">SUBMIT →</button>
+          </div>
+        `;
+      } else if (code === 'P') {
+        title.textContent = 'Password';
+        body.innerHTML = `
+          <input id="actNewPass" type="password" placeholder="New Password" class="w-full border rounded px-2.5 py-1.5" />
+          <input id="actConfPass" type="password" placeholder="Confirm Password" class="w-full border rounded px-2.5 py-1.5" />
+          <input id="actTxn" type="password" placeholder="Transaction Password" class="w-full border rounded px-2.5 py-1.5" />
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal('skyActionModal')" class="bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded">← BACK</button>
+            <button type="button" onclick="executePassword()" class="bg-black text-white font-bold px-4 py-1.5 rounded">submit →</button>
+          </div>
+        `;
+      } else if (code === 'S') {
+        title.textContent = 'Change Status';
+        body.innerHTML = `
+          <div class="flex items-center justify-between py-1"><label class="font-bold">User Active</label><input id="actUserActive" type="checkbox" ${target.active !== false ? 'checked' : ''} class="w-4 h-4" /></div>
+          <div class="flex items-center justify-between py-1"><label class="font-bold">Bet Active</label><input id="actBetActive" type="checkbox" ${target.betActive !== false ? 'checked' : ''} class="w-4 h-4" /></div>
+          <input id="actTxn" type="password" placeholder="Transaction Password" class="w-full border rounded px-2.5 py-1.5" />
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal('skyActionModal')" class="bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded">← BACK</button>
+            <button type="button" onclick="executeStatus()" class="bg-black text-white font-bold px-4 py-1.5 rounded">submit →</button>
+          </div>
+        `;
+      } else {
+        title.textContent = `Account Details (${target.id})`;
+        body.innerHTML = `
+          <div class="space-y-1">
+            <div><strong>User Name:</strong> ${target.id}</div>
+            <div><strong>Account Type:</strong> ${target.role}</div>
+            <div><strong>Balance:</strong> ${formatCoins(target.balance, target.role === 'Admin')}</div>
+            <div><strong>Exposure Limit:</strong> ${(target.exposureLimit || 0).toFixed(2)}</div>
+          </div>
+          <div class="flex justify-end pt-2"><button type="button" onclick="closeModal('skyActionModal')" class="bg-black text-white font-bold px-4 py-1.5 rounded">Close</button></div>
+        `;
+      }
+      document.getElementById('skyActionModal').classList.remove('hidden');
+    }
+
+    function executeDW(type) {
+      const actor = currentUser();
+      const target = state.users.find((u) => u.id === activeActionTargetId);
+      const amt = parseFloat(document.getElementById('actAmt')?.value) || 0;
+      const check = canActorTransfer(actor, target, type);
+      if (!check.ok) { showToast(check.msg); return; }
+      if (amt <= 0) { showToast('Enter valid amount'); return; }
+
+      if (type === 'Deposit') {
+        if (actor.role === 'Agent' && actor.balance < amt) { showToast('Insufficient Agent balance — Admin se coins lein'); return; }
+        if (actor.role === 'Agent') actor.balance -= amt;
+        target.balance += amt;
+      } else {
+        if (target.balance < amt) { showToast('Insufficient target balance'); return; }
+        target.balance -= amt;
+        if (actor.role === 'Agent') actor.balance += amt;
+      }
+      state.ledger.unshift({ time: new Date().toLocaleTimeString(), userId: target.id, type: `${type} by ${actor.id}`, amount: type === 'Deposit' ? amt : -amt });
+      saveState();
+      updateHeaderUI();
+      renderPanel();
+      renderAgentDashboard();
+      closeModal('skyActionModal');
+      showToast(`${type} successful`);
+    }
+
+    function executeLimit() {
+      const target = state.users.find((u) => u.id === activeActionTargetId);
+      const lim = parseFloat(document.getElementById('actNewLimit')?.value) || 0;
+      if (!target) return;
+      target.exposureLimit = lim;
+      saveState();
+      renderPanel();
+      closeModal('skyActionModal');
+      showToast('Exposure limit updated');
+    }
+
+    function executePassword() {
+      const target = state.users.find((u) => u.id === activeActionTargetId);
+      const p1 = document.getElementById('actNewPass')?.value || '';
+      const p2 = document.getElementById('actConfPass')?.value || '';
+      if (!target || p1.length < 4 || p1 !== p2) { showToast('Passwords do not match (min 4 chars)'); return; }
+      target.password = p1;
+      saveState();
+      closeModal('skyActionModal');
+      showToast('Password updated');
+    }
+
+    function executeStatus() {
+      const target = state.users.find((u) => u.id === activeActionTargetId);
+      if (!target) return;
+      target.active = !!document.getElementById('actUserActive')?.checked;
+      target.betActive = !!document.getElementById('actBetActive')?.checked;
+      saveState();
+      renderPanel();
+      closeModal('skyActionModal');
+      showToast('Account status updated');
+    }
+
+    function saveMultiLoginAccount() {
+      const id = document.getElementById('mlClientId').value.trim().toLowerCase();
+      const pass = document.getElementById('mlPassword').value || '123456';
+      if (!id) { showToast('Enter Client ID'); return; }
+      if (!state.users.some((u) => u.id === id)) {
+        state.users.push({ id, password: pass, role: 'Agent', balance: 0, exposureLimit: 0, active: true, betActive: true, uplineId: 'admin01' });
+      }
+      saveState();
+      renderPanel();
+      showToast(`Multi-login account saved: ${id}`);
+    }
+
+    function toggleAdminSportsDrawer(forceState) {
+      const drawer = document.getElementById('adminSportsDrawer');
+      const overlay = document.getElementById('adminSportsDrawerOverlay');
+      const isOpen = !drawer.classList.contains('hidden');
+      const nextOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
+      if (nextOpen) {
+        renderAdminSportsDrawer();
+        drawer.classList.remove('hidden');
+        overlay.classList.remove('hidden');
+      } else {
+        drawer.classList.add('hidden');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function toggleAdminSportExpand(sportName) {
+      expandedAdminSports[sportName] = !expandedAdminSports[sportName];
+      renderAdminSportsDrawer();
+    }
+
+    function selectAdminSportFilter(sportName) {
+      selectedAdminSportFilter = sportName;
+      const badge = document.getElementById('adminActiveSportBadge');
+      if (badge) {
+        if (sportName) {
+          badge.textContent = `${sportName} ×`;
+          badge.classList.remove('hidden');
+          badge.onclick = () => selectAdminSportFilter('');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+      const evSearch = document.getElementById('adminEventSearch');
+      if (evSearch) evSearch.value = sportName;
+      renderPanel();
+      toggleAdminSportsDrawer(false);
+    }
+
+    function renderAdminSportsDrawer() {
+      const listEl = document.getElementById('adminSportsDrawerList');
+      if (!listEl) return;
+      listEl.innerHTML = ADMIN_SPORTS_MENU.map((sport) => {
+        const isExpanded = !!expandedAdminSports[sport.name];
+        return `
+          <div class="py-1.5">
+            <div class="flex items-center justify-between gap-2 px-1 py-0.5 rounded hover:bg-slate-100">
+              <button type="button" onclick="selectAdminSportFilter('${sport.name}')" class="flex-1 text-left font-medium text-slate-800 hover:text-amber-700">${sport.name}</button>
+              <button type="button" onclick="toggleAdminSportExpand('${sport.name}')" class="w-6 h-6 flex items-center justify-center font-black text-slate-900 text-sm rounded hover:bg-slate-200">${isExpanded ? '−' : '+'}</button>
+            </div>
+            ${isExpanded ? `
+              <div class="pl-4 pr-1 py-1 space-y-1">
+                ${sport.subs.map((sub) => `<button type="button" onclick="selectAdminSportFilter('${sub}')" class="block w-full text-left text-[11px] text-slate-600 hover:text-slate-950 py-0.5 px-1.5 rounded hover:bg-amber-50">${sub}</button>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
     }
 
     function updateHeaderUI() {
       const u = currentUser();
-      document.getElementById('currentUserBadge').textContent = u ? `${u.role}: ${u.id}` : 'Guest';
-      document.getElementById('balanceDisplay').textContent = u ? u.balance.toFixed(2) : '0.00';
-      const exp = u ? state.history.filter((h) => h.userId === u.id && h.status === 'Open').reduce((s, h) => s + h.stake, 0) : 0;
-      document.getElementById('expDisplay').textContent = exp.toFixed(2);
-      document.getElementById('authBtn').textContent = u ? 'Logout' : 'Login';
+      const userBadge = document.getElementById('currentUserBadge');
+      const balDisplay = document.getElementById('balanceDisplay');
+      const expDisplay = document.getElementById('expDisplay');
+      const authBtn = document.getElementById('authBtn');
       const panelBtn = document.getElementById('navPanelBtn');
-      if (u && (u.role === 'Agent' || u.role === 'Admin')) panelBtn.classList.remove('hidden');
-      else panelBtn.classList.add('hidden');
+
+      if (userBadge) userBadge.textContent = u ? `${u.role}: ${u.id}` : 'Guest';
+      if (balDisplay) balDisplay.textContent = u ? (u.role === 'Admin' ? '∞' : u.balance.toFixed(2)) : '0.00';
+      const exp = u ? state.history.filter((h) => h.userId === u.id && h.status === 'Open').reduce((s, h) => s + h.stake, 0) : 0;
+      if (expDisplay) expDisplay.textContent = exp.toFixed(2);
+      if (authBtn) authBtn.textContent = u ? 'Logout' : 'Login';
+      if (panelBtn) {
+        if (u && (u.role === 'Agent' || u.role === 'Admin')) panelBtn.classList.remove('hidden');
+        else panelBtn.classList.add('hidden');
+      }
+    }
+
+    function isAdminRoute() { return window.location.hash === '#/admin' || window.location.hash === '#admin' || window.location.pathname.endsWith('/admin'); }
+    function isAgentRoute() { return window.location.hash === '#/agent' || window.location.hash === '#agent' || window.location.pathname.endsWith('/agent'); }
+
+    function submitAgentPortalLogin(event) {
+      if (event) event.preventDefault();
+      const id = document.getElementById('agentUserInput').value.trim().toLowerCase();
+      const pass = document.getElementById('agentPassInput').value;
+      const found = state.users.find((u) => u.id.toLowerCase() === id && u.password === pass && u.role === 'Agent');
+      const err = document.getElementById('agentLoginError');
+      if (!found) { err.textContent = 'Invalid Agent credentials'; err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      state.currentUserId = found.id;
+      saveState();
+      updateHeaderUI();
+      syncPortalMode();
+      showToast(`Signed in as Agent ${found.id}`);
+    }
+
+    function renderAgentDashboard() {
+      const u = currentUser();
+      if (!u || u.role !== 'Agent') return;
+      document.getElementById('agentSessionBadge').textContent = u.id;
+      document.getElementById('agentCreditValue').textContent = u.balance.toFixed(2);
+      const clients = state.users.filter((x) => x.role === 'User');
+      document.getElementById('agentClientsCount').textContent = clients.length;
+      const sel = document.getElementById('agentTargetUser');
+      if (sel) sel.innerHTML = clients.map((c) => `<option value="${c.id}">${c.id} — ${c.balance.toFixed(2)} Coins</option>`).join('');
+      document.getElementById('agentClientsTable').innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead><tr class="border-b border-slate-200 text-slate-500"><th class="py-2">Client ID</th><th class="py-2">Role</th><th class="py-2 text-right">Balance</th></tr></thead>
+          <tbody>${clients.map((c) => `<tr class="border-b border-slate-100 last:border-b-0"><td class="py-2 font-bold text-slate-900">${c.id}</td><td class="py-2 text-slate-600">${c.role}</td><td class="py-2 text-right font-bold text-blue-700">${c.balance.toFixed(2)}</td></tr>`).join('')}</tbody>
+        </table>
+      `;
+    }
+
+    function agentTransferCoins(type) {
+      const agent = currentUser();
+      if (!agent || agent.role !== 'Agent') return;
+      const targetId = document.getElementById('agentTargetUser')?.value;
+      const amt = parseFloat(document.getElementById('agentTransferAmt')?.value) || 0;
+      const target = state.users.find((x) => x.id === targetId && x.role === 'User');
+      const check = canActorTransfer(agent, target, type);
+      if (!check.ok) { showToast(check.msg); return; }
+      if (amt <= 0) { showToast('Valid User aur Coins amount enter karein'); return; }
+      if (type === 'Deposit') {
+        if (agent.balance < amt) { showToast('Insufficient Agent balance — Admin se coins lein'); return; }
+        agent.balance -= amt;
+        target.balance += amt;
+      } else {
+        if (target.balance < amt) { showToast('User ke paas enough coins nahi hain'); return; }
+        target.balance -= amt;
+        agent.balance += amt;
+      }
+      state.ledger.unshift({ time: new Date().toLocaleTimeString(), userId: target.id, type: `${type} by Agent (${agent.id})`, amount: type === 'Deposit' ? amt : -amt });
+      saveState();
+      updateHeaderUI();
+      renderAgentDashboard();
+      document.getElementById('agentTransferAmt').value = '';
+      showToast(`${type} successful: ${amt.toFixed(2)} coins`);
+    }
+
+    function syncPortalMode() {
+      const portal = document.getElementById('adminPortalView');
+      const agentPortal = document.getElementById('agentPortalView');
+      const adminTopBar = document.getElementById('adminTopBar');
+      const header = document.querySelector('header');
+      const main = document.getElementById('exchangeMain');
+      const wa = document.querySelector('a[href*="wa.me"]');
+      const slip = document.getElementById('betSlip');
+      const u = currentUser();
+
+      if (isAgentRoute()) {
+        [header, portal, adminTopBar, main, wa, slip].forEach((el) => el && el.classList.add('hidden'));
+        if (agentPortal) agentPortal.classList.remove('hidden');
+        const agentLoginCard = document.getElementById('agentLoginCard');
+        const agentDashboard = document.getElementById('agentDashboard');
+        if (u && u.role === 'Agent') {
+          agentLoginCard?.classList.add('hidden');
+          agentDashboard?.classList.remove('hidden');
+          renderAgentDashboard();
+        } else {
+          agentLoginCard?.classList.remove('hidden');
+          agentDashboard?.classList.add('hidden');
+        }
+        return;
+      }
+
+      if (agentPortal) agentPortal.classList.add('hidden');
+
+      if (isAdminRoute()) {
+        [header, wa, slip].forEach((el) => el && el.classList.add('hidden'));
+        if (portal) portal.classList.remove('hidden');
+        if (u && (u.role === 'Agent' || u.role === 'Admin')) {
+          portal?.classList.add('hidden');
+          adminTopBar?.classList.remove('hidden');
+          const badge = document.getElementById('adminSessionBadge');
+          if (badge) badge.textContent = `${u.id} (${u.role}) ▾`;
+          main?.classList.remove('hidden');
+          switchView('panel');
+        } else {
+          adminTopBar?.classList.add('hidden');
+          document.getElementById('adminLoginCard')?.classList.remove('hidden');
+          main?.classList.add('hidden');
+        }
+      } else {
+        [portal, adminTopBar].forEach((el) => el && el.classList.add('hidden'));
+        [header, main, wa].forEach((el) => el && el.classList.remove('hidden'));
+      }
+    }
+
+    function openPanelSection(section) {
+      const titles = {
+        approvals: 'Approvals & Overview',
+        clients: 'Account List',
+        assign: 'Assign Agent List',
+        'market-analysis': 'Market Analysis',
+        reports: 'Reports & Ledger',
+        'multi-login': 'Multi Login Account',
+      };
+      document.getElementById('adminSectionTitle').textContent = titles[section] || 'Market Analysis';
+      const mlBox = document.getElementById('multiLoginBox');
+      if (mlBox) mlBox.classList.toggle('hidden', section !== 'multi-login');
+      switchView('panel');
+    }
+
+    function submitAdminPortalLogin(event) {
+      if (event) event.preventDefault();
+      const id = document.getElementById('adminUserInput').value.trim().toLowerCase();
+      const pass = document.getElementById('adminPassInput').value;
+      const found = state.users.find((u) => u.id.toLowerCase() === id && u.password === pass && (u.role === 'Admin' || u.role === 'Agent'));
+      const err = document.getElementById('adminLoginError');
+      if (!found) { err.textContent = 'Invalid Admin/Agent credentials'; err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      state.currentUserId = found.id;
+      saveState();
+      updateHeaderUI();
+      syncPortalMode();
+      showToast(`Signed in to ${found.role} Portal`);
+    }
+
+    function exitAdminPortal() {
+      window.location.hash = '';
+      syncPortalMode();
     }
 
     function handleAuthClick() {
@@ -481,319 +1086,166 @@
     function closeLoginModal() { document.getElementById('loginModal').classList.add('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    function submitLogin() {
-      const id = document.getElementById('loginIdInput').value.trim().toLowerCase();
-      const pass = document.getElementById('loginPassInput').value;
-      const found = state.users.find((u) => u.id.toLowerCase() === id && u.password === pass);
-      const err = document.getElementById('loginError');
-      if (!found) {
-        err.textContent = 'Invalid User ID or Password';
+    function openRegisterModal() {
+      __regEmailVerified = false;
+      document.getElementById('regError')?.classList.add('hidden');
+      document.getElementById('regSuccess')?.classList.add('hidden');
+      document.getElementById('registerModal').classList.remove('hidden');
+    }
+
+    function verifyRegEmail() {
+      const email = document.getElementById('regEmail').value.trim();
+      if (!email || !email.includes('@')) { showToast('Enter valid email'); return; }
+      __regEmailVerified = true;
+      const ok = document.getElementById('regSuccess');
+      ok.textContent = 'Email verified!';
+      ok.classList.remove('hidden');
+    }
+
+    function submitRegister(event) {
+      if (event) event.preventDefault();
+      const username = document.getElementById('regUsername').value.trim().toLowerCase();
+      const password = document.getElementById('regPassword').value;
+      const confirmPass = document.getElementById('regConfirmPassword').value;
+      const email = document.getElementById('regEmail').value.trim();
+      const err = document.getElementById('regError');
+      if (username.length < 3 || password !== confirmPass || state.users.some((u) => u.id === username)) {
+        err.textContent = 'Invalid username, mismatch password, or duplicate user.';
         err.classList.remove('hidden');
         return;
       }
+      state.users.push({ id: username, password, email, role: 'User', balance: 0, exposureLimit: 0, active: true, betActive: true, uplineId: 'agent01' });
+      state.currentUserId = username;
+      saveState();
+      updateHeaderUI();
+      closeModal('registerModal');
+      showToast(`Registered & logged in as ${username}`);
+    }
+
+    function submitLogin(event) {
+      if (event) event.preventDefault();
+      const id = document.getElementById('loginIdInput').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPassInput').value;
+      const found = state.users.find((u) => u.id === id && u.password === pass);
+      const err = document.getElementById('loginError');
+      if (!found) { err.textContent = 'Invalid User ID or Password'; err.classList.remove('hidden'); return; }
       state.currentUserId = found.id;
       saveState();
       closeLoginModal();
       updateHeaderUI();
-      showToast(`Logged in as ${found.id}`);
+      showToast(`Welcome, ${found.id}`);
     }
 
     function logoutUser() {
       state.currentUserId = null;
       saveState();
-      closeModal('profileDrawer');
       updateHeaderUI();
+      syncPortalMode();
       switchView('home');
       showToast('Logged out');
     }
 
     function switchView(view) {
-      const u = currentUser();
-      if (view === 'panel' && (!u || u.role === 'User')) {
-        showToast('Agent or Admin access required');
-        return;
-      }
-      ['viewHome', 'viewMatchDetail', 'viewCasino', 'viewHistory', 'viewPanel'].forEach((id) => {
-        document.getElementById(id).classList.add('hidden');
-      });
-      if (view === 'home') { document.getElementById('viewHome').classList.remove('hidden'); renderMatchesList(); }
-      if (view === 'casino') { document.getElementById('viewCasino').classList.remove('hidden'); renderCasinoGrid(); }
-      if (view === 'history') { document.getElementById('viewHistory').classList.remove('hidden'); renderHistoryAndLedger(); }
-      if (view === 'panel') { document.getElementById('viewPanel').classList.remove('hidden'); renderPanel(); }
+      ['viewHome', 'viewMatchDetail', 'viewCasino', 'viewHistory', 'viewPanel'].forEach((id) => document.getElementById(id)?.classList.add('hidden'));
+      const map = { home: 'viewHome', casino: 'viewCasino', history: 'viewHistory', panel: 'viewPanel' };
+      document.getElementById(map[view] || 'viewHome')?.classList.remove('hidden');
+      if (view === 'home') renderMatchesList();
+      if (view === 'casino') renderCasinoGrid();
+      if (view === 'history') renderHistoryAndLedger();
+      if (view === 'panel') renderPanel();
     }
 
-    function setSportFilter(sport) {
-      state.sportFilter = sport;
-      renderMatchesList();
+    function setSportFilter(sport) { state.sportFilter = sport; switchView('home'); }
+
+    function demoLogin() {
+      const demoUser = state.users.find((u) => u.id === 'user01');
+      if (demoUser) {
+        if (demoUser.balance < 1000) demoUser.balance = 5000;
+        state.currentUserId = demoUser.id;
+        saveState();
+        updateHeaderUI();
+        showToast('Logged in as Demo User (user01)');
+      }
     }
 
     function renderMatchesList() {
       const list = state.sportFilter === 'All' ? MOCK_MATCHES : MOCK_MATCHES.filter((m) => m.sport === state.sportFilter);
       const el = document.getElementById('matchesList');
-      el.innerHTML = list.map((m) => `
-        <div class="p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50">
-          <div class="flex items-start gap-2.5">
-            <div class="w-16 shrink-0 leading-tight">
-              ${m.isLive ? '<span class="inline-block text-[8px] font-black bg-rose-600 text-white px-1.5 py-0.5 rounded">LIVE</span>' : ''}
-              <div class="text-[10px] font-bold text-emerald-700">${m.scheduleDay}</div>
-              <div class="text-[10px] text-slate-500">${m.scheduleTime}</div>
-            </div>
-            <button onclick="openMatchDetail('${m.id}')" class="text-left">
-              <div class="text-xs font-extrabold text-slate-900">${m.name}</div>
-              <div class="flex gap-1 mt-1">
-                <span class="text-[9px] font-bold bg-slate-200 px-1.5 py-0.5 rounded">${m.sport}</span>
-                ${m.badges.map((b) => `<span class="text-[9px] font-bold border px-1 py-0.5 rounded">${b}</span>`).join('')}
+      if (!el) return;
+      el.innerHTML = list.map((m) => {
+        const mo = m.markets?.matchOdds || [];
+        const b1 = mo[0]?.back || m.odds.t1b || '-';
+        const l1 = mo[0]?.lay || '-';
+        const bx = mo[2]?.back || '-';
+        const lx = mo[2]?.lay || '-';
+        const b2 = mo[1]?.back || m.odds.t2b || '-';
+        const l2 = mo[1]?.lay || '-';
+        return `
+          <div class="bg-[#f8f9fa] border-b border-slate-300">
+            <div class="px-2.5 py-1.5 flex items-center justify-between gap-2">
+              <button type="button" onclick="openMatchDetail('${m.id}')" class="text-left min-w-0">
+                <div class="text-xs font-extrabold text-slate-900 truncate">${m.name}</div>
+                <div class="text-[10px] text-slate-600">${m.scheduleDay} ${m.scheduleTime}</div>
+              </button>
+              <div class="flex items-center gap-1.5 shrink-0 text-[11px] font-black text-slate-800">
+                ${m.isLive ? '<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>' : ''}
+                <span>📺</span><span class="font-serif italic">f</span><span>BM</span>
               </div>
-            </button>
+            </div>
+            <div class="grid grid-cols-6 text-center text-[10px] font-black text-slate-700 bg-white border-t border-slate-200">
+              <div class="col-span-2 py-0.5">1</div><div class="col-span-2 py-0.5">X</div><div class="col-span-2 py-0.5">2</div>
+            </div>
+            <div class="grid grid-cols-6 text-center text-xs font-black">
+              <button type="button" onclick="openSlip('${m.name}','Team 1 Back','${b1}')" class="odd-back py-1.5 border-r border-white/40">${b1}</button>
+              <button type="button" onclick="openSlip('${m.name}','Team 1 Lay','${l1}')" class="odd-lay py-1.5 border-r border-white/40">${l1}</button>
+              <button type="button" onclick="openSlip('${m.name}','Draw Back','${bx}')" class="odd-back py-1.5 border-r border-white/40">${bx}</button>
+              <button type="button" onclick="openSlip('${m.name}','Draw Lay','${lx}')" class="odd-lay py-1.5 border-r border-white/40">${lx}</button>
+              <button type="button" onclick="openSlip('${m.name}','Team 2 Back','${b2}')" class="odd-back py-1.5 border-r border-white/40">${b2}</button>
+              <button type="button" onclick="openSlip('${m.name}','Team 2 Lay','${l2}')" class="odd-lay py-1.5">${l2}</button>
+            </div>
           </div>
-          <div class="grid grid-cols-2 gap-1 w-full sm:w-48 shrink-0">
-            <button onclick="openSlip('${m.name}','Team 1','${m.odds.t1b}')" class="odd-back rounded py-1.5 text-center leading-tight">
-              <div class="text-[11px] font-black">${m.odds.t1b}</div>
-              <div class="text-[9px] opacity-80">${m.volumes.t1 || '-'}</div>
-            </button>
-            <button onclick="openSlip('${m.name}','Team 2','${m.odds.t2b}')" class="odd-back rounded py-1.5 text-center leading-tight">
-              <div class="text-[11px] font-black">${m.odds.t2b}</div>
-              <div class="text-[9px] opacity-80">${m.volumes.t2 || '-'}</div>
-            </button>
-          </div>
-        </div>
+        `;
+      }).join('');
+      renderHomeCasinoGrid();
+    }
+
+    function renderHomeCasinoGrid() {
+      const el = document.getElementById('homeCasinoGrid');
+      if (!el) return;
+      el.innerHTML = CASINO_GAMES.map((g) => `
+        <button type="button" onclick="openSlip('Casino','${g.name}','1.95')" class="bg-gradient-to-br ${g.bg} text-white rounded-sm overflow-hidden flex flex-col justify-between aspect-square border border-zinc-800 hover:brightness-110">
+          <div class="flex-1 flex items-center justify-center text-2xl sm:text-3xl">${g.icon}</div>
+          <div class="bg-black/90 text-[8px] sm:text-[9px] font-black tracking-tight py-1 px-0.5 text-center truncate w-full">${g.name}</div>
+        </button>
       `).join('');
-    }
-
-    function getMatchFancySections(m) {
-      const custom = m.markets?.fancySections;
-      if (custom) return custom;
-      const base = (m.markets?.fancy || []).map((f) => ({
-        name: f.name,
-        noRate: f.line || '100',
-        noFactor: '100',
-        yesRate: f.line || '102',
-        yesFactor: '100',
-        odd: f.yes || '1.90',
-      }));
-      return {
-        sessions: base.length ? base : [
-          { name: '15 Over Runs', noRate: '112', noFactor: '100', yesRate: '115', yesFactor: '100', odd: '1.90' },
-          { name: 'Match Total Runs', noRate: '320', noFactor: '100', yesRate: '326', yesFactor: '100', odd: '1.90' },
-        ],
-        wpMarket: [
-          { name: 'Fall Of 1st Wkt Runs', noRate: '42', noFactor: '110', yesRate: '42', yesFactor: '90', odd: '1.90' },
-          { name: 'Top Batter Runs', noRate: '68', noFactor: '110', yesRate: '68', yesFactor: '90', odd: '1.90' },
-          { name: 'Match Boundaries', noRate: '24', noFactor: '100', yesRate: '25', yesFactor: '100', odd: '1.90' },
-        ],
-        premium: [
-          { name: 'Match Winner & 100+ Total', noRate: '1.85', noFactor: '100', yesRate: '1.95', yesFactor: '100', odd: '1.90' },
-          { name: 'Highest Opening Partnership', noRate: '1.78', noFactor: '100', yesRate: '2.04', yesFactor: '100', odd: '1.90' },
-        ],
-      };
-    }
-
-    function setMatchFancyTab(matchId, tab, subFilter) {
-      window.__matchFancyState = window.__matchFancyState || {};
-      const prev = window.__matchFancyState[matchId] || { tab: 'fancy', sub: 'All' };
-      window.__matchFancyState[matchId] = {
-        tab: tab || prev.tab,
-        sub: subFilter || prev.sub,
-      };
-      openMatchDetail(matchId);
     }
 
     function openMatchDetail(id) {
       const m = MOCK_MATCHES.find((x) => x.id === id);
       if (!m) return;
-      const sc = m.scorecard;
-      const fancyState = (window.__matchFancyState && window.__matchFancyState[m.id]) || { tab: 'fancy', sub: 'All' };
-      const sections = getMatchFancySections(m);
-
-      const oversHtml = sc
-        ? sc.overs.map((ov) => `
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="bg-slate-800 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded">${ov.label}</span>
-              ${ov.balls.map((b) => `<span class="w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center ${b === 'W' ? 'bg-rose-600 text-white' : b === '6' || b === '4' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-white'}">${b}</span>`).join('')}
-            </div>
-          `).join('')
-        : '';
-
-      const batsmenHtml = sc && sc.batsmen && sc.batsmen.length
-        ? sc.batsmen.map((p) => `
-            <tr class="border-t border-slate-700/70">
-              <td class="py-1.5 font-bold">${p.name} ${p.strike ? '<span class="text-rose-400">🏏</span>' : ''}</td>
-              <td class="text-center font-extrabold text-amber-300">${p.r}</td>
-              <td class="text-center">${p.b}</td>
-              <td class="text-center">${p.fours}</td>
-              <td class="text-center">${p.sixes}</td>
-              <td class="text-center">${p.sr}</td>
-            </tr>
-          `).join('')
-        : '';
-
-      const matchOddsRows = (m.markets?.matchOdds || []).map((r) => `
+      const rows = (m.markets?.matchOdds || []).map((r) => `
         <div class="grid grid-cols-12 items-center py-2 px-3 border-t border-slate-100 text-xs">
           <div class="col-span-6 font-extrabold text-slate-900">${r.name}</div>
-          <div class="col-span-3 pr-1">
-            <button onclick="openSlip('${m.name} — Match Odds','${r.name} Back','${r.back}')" class="odd-back w-full rounded py-1.5 text-center leading-tight">
-              <div class="font-black">${r.back}</div>
-              <div class="text-[9px] opacity-80">${r.backVol || '-'}</div>
-            </button>
-          </div>
-          <div class="col-span-3 pl-1">
-            <button onclick="openSlip('${m.name} — Match Odds','${r.name} Lay','${r.lay}')" class="odd-lay w-full rounded py-1.5 text-center leading-tight">
-              <div class="font-black">${r.lay}</div>
-              <div class="text-[9px] opacity-80">${r.layVol || '-'}</div>
-            </button>
-          </div>
+          <div class="col-span-3 pr-1"><button onclick="openSlip('${m.name}','${r.name} Back','${r.back}')" class="odd-back w-full rounded py-1.5 font-black">${r.back}</button></div>
+          <div class="col-span-3 pl-1"><button onclick="openSlip('${m.name}','${r.name} Lay','${r.lay}')" class="odd-lay w-full rounded py-1.5 font-black">${r.lay}</button></div>
         </div>
       `).join('');
-
-      const bookmakerRows = (m.markets?.bookmaker || []).map((r) => `
-        <div class="grid grid-cols-12 items-center py-2 px-3 border-t border-slate-100 text-xs">
-          <div class="col-span-6 font-extrabold text-slate-900">${r.name}</div>
-          ${m.bookmakerSuspended
-            ? `<div class="col-span-6 bg-slate-700 text-rose-400 font-black text-center py-2 rounded tracking-wider">SUSPENDED</div>`
-            : `<div class="col-span-3 pr-1"><button onclick="openSlip('${m.name} — Bookmaker','${r.name} Back','${r.back}')" class="odd-back w-full rounded py-1.5 font-black">${r.back}</button></div>
-               <div class="col-span-3 pl-1"><button onclick="openSlip('${m.name} — Bookmaker','${r.name} Lay','${r.lay}')" class="odd-lay w-full rounded py-1.5 font-black">${r.lay}</button></div>`
-          }
-        </div>
-      `).join('');
-
-      const renderFancyRows = (items, marketLabel) => items.map((item) => `
-        <div class="grid grid-cols-12 items-center py-2 px-3 border-t border-slate-100 text-xs gap-1">
-          <div class="col-span-6 flex items-center justify-between pr-2 font-bold text-slate-900">
-            <span class="truncate">${item.name}</span>
-            <span class="text-[10px] text-slate-400 shrink-0 ml-1" title="Ladder">🪜</span>
-          </div>
-          <div class="col-span-3">
-            <button onclick="openSlip('${m.name} — ${marketLabel}','${item.name} NO (${item.noRate})','${item.odd || '1.90'}')" class="odd-lay w-full rounded py-1 text-center leading-tight">
-              <div class="font-black text-xs">${item.noRate}</div>
-              <div class="text-[9px] opacity-80">${item.noFactor || '100'}</div>
-            </button>
-          </div>
-          <div class="col-span-3">
-            <button onclick="openSlip('${m.name} — ${marketLabel}','${item.name} YES (${item.yesRate})','${item.odd || '1.90'}')" class="odd-back w-full rounded py-1 text-center leading-tight">
-              <div class="font-black text-xs">${item.yesRate}</div>
-              <div class="text-[9px] opacity-80">${item.yesFactor || '100'}</div>
-            </button>
-          </div>
-        </div>
-      `).join('');
-
-      const showSessions = fancyState.tab === 'fancy' && (fancyState.sub === 'All' || fancyState.sub === 'Sessions');
-      const showWp = fancyState.tab === 'fancy' && (fancyState.sub === 'All' || fancyState.sub === 'W/P Market');
-      const showPremium = fancyState.tab === 'premium';
-
-      const fancyBlockHtml = `
-        <div class="space-y-2.5">
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="setMatchFancyTab('${m.id}','fancy',null)" class="py-2 rounded-lg text-xs font-black ${fancyState.tab === 'fancy' ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-800'}">Fancy Market</button>
-            <button type="button" onclick="setMatchFancyTab('${m.id}','premium',null)" class="py-2 rounded-lg text-xs font-black ${fancyState.tab === 'premium' ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-800'}">Premium Market</button>
-          </div>
-
-          ${fancyState.tab === 'fancy' ? `
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-              ${['All', 'Sessions', 'W/P Market'].map((pill) => `
-                <button type="button" onclick="setMatchFancyTab('${m.id}','fancy','${pill}')" class="px-3 py-1 rounded-full text-xs font-extrabold whitespace-nowrap ${fancyState.sub === pill ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-700'}">${pill}</button>
-              `).join('')}
-            </div>
-          ` : ''}
-
-          ${showSessions ? `
-            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
-              <div class="bg-[#0f2930] text-white px-3 py-2 flex items-center justify-between text-xs font-black">
-                <span>Sessions</span>
-                <span class="w-4 h-4 rounded-full bg-white/20 text-[10px] flex items-center justify-center">i</span>
-              </div>
-              ${renderFancyRows(sections.sessions, 'Sessions')}
-            </div>
-          ` : ''}
-
-          ${showWp ? `
-            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
-              <div class="bg-[#0f2930] text-white px-3 py-2 flex items-center justify-between text-xs font-black">
-                <span>W/P Market</span>
-                <span class="w-4 h-4 rounded-full bg-white/20 text-[10px] flex items-center justify-center">i</span>
-              </div>
-              ${renderFancyRows(sections.wpMarket, 'W/P Market')}
-            </div>
-          ` : ''}
-
-          ${showPremium ? `
-            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
-              <div class="bg-[#0f2930] text-white px-3 py-2 flex items-center justify-between text-xs font-black">
-                <span>Premium Market</span>
-                <span class="w-4 h-4 rounded-full bg-white/20 text-[10px] flex items-center justify-center">i</span>
-              </div>
-              ${renderFancyRows(sections.premium, 'Premium Market')}
-            </div>
-          ` : ''}
-        </div>
-      `;
-
       document.getElementById('matchDetailCard').innerHTML = `
-        <div class="space-y-3">
-          ${sc ? `
-            <div class="rounded-xl overflow-hidden bg-gradient-to-b from-blue-950 via-slate-900 to-emerald-950 text-white p-3 space-y-2 border border-slate-700">
-              <div class="flex items-center justify-between text-xs font-black">
-                <div>
-                  <div class="text-slate-300 text-[10px]">${sc.team1}</div>
-                  <div class="text-sm text-amber-300">${sc.score1}</div>
-                </div>
-                <div class="text-center">
-                  <span class="bg-rose-900/90 border border-rose-500/50 text-rose-200 text-[10px] px-2.5 py-0.5 rounded font-black">${sc.statusText}</span>
-                  <div class="text-[10px] text-slate-300 mt-1">CRR: ${sc.crr}</div>
-                </div>
-                <div class="text-right">
-                  <div class="text-slate-300 text-[10px]">${sc.team2}</div>
-                  <div class="text-sm text-white">${sc.score2}</div>
-                </div>
-              </div>
-              <div class="text-[10px] text-center text-amber-200 font-bold">${sc.subStatus}</div>
-              <div class="flex items-center justify-between text-[10px] text-slate-300 border-t border-white/10 pt-1.5">
-                <span>Partnership: <strong class="text-white">${sc.partnership}</strong></span>
-                <span>Last Wicket: <strong class="text-white">${sc.lastWicket}</strong></span>
-              </div>
-              <div class="space-y-1 pt-1">${oversHtml}</div>
-              ${batsmenHtml ? `
-                <table class="w-full text-[10px] mt-1">
-                  <thead>
-                    <tr class="text-slate-400 border-b border-slate-700">
-                      <th class="text-left py-1">Batsmen</th>
-                      <th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th>
-                    </tr>
-                  </thead>
-                  <tbody>${batsmenHtml}</tbody>
-                </table>
-              ` : ''}
-            </div>
-          ` : `<h2 class="text-base font-black">${m.name}</h2>`}
-
-          <div class="border border-slate-200 rounded-xl overflow-hidden">
-            <div class="bg-slate-900 text-white px-3 py-2 flex items-center justify-between text-xs font-black">
-              <span>★ Match Odds <span class="text-[10px] font-normal text-amber-300">(MIN:100 MAX:5K)</span></span>
-              <div class="flex gap-8 pr-2"><span>BACK</span><span>LAY</span></div>
-            </div>
-            ${matchOddsRows || '<div class="p-3 text-xs text-slate-400">No odds available</div>'}
-          </div>
-
-          <div class="border border-slate-200 rounded-xl overflow-hidden">
-            <div class="bg-slate-900 text-white px-3 py-2 flex items-center justify-between text-xs font-black">
-              <span>★ BOOKMAKER <span class="text-[10px] font-normal text-amber-300">(MIN:100 MAX:200K)</span></span>
-              <div class="flex gap-8 pr-2"><span>BACK</span><span>LAY</span></div>
-            </div>
-            ${bookmakerRows || '<div class="p-3 text-xs text-slate-400">No bookmaker market</div>'}
-          </div>
-
-          ${fancyBlockHtml}
+        <h2 class="text-base font-black mb-2">${m.name}</h2>
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="bg-slate-900 text-white px-3 py-2 text-xs font-black">Match Odds</div>
+          ${rows}
         </div>
       `;
-      ['viewHome', 'viewMatchDetail', 'viewCasino', 'viewHistory', 'viewPanel'].forEach((id) => {
-        document.getElementById(id).classList.add('hidden');
-      });
+      ['viewHome', 'viewMatchDetail', 'viewCasino', 'viewHistory', 'viewPanel'].forEach((id) => document.getElementById(id)?.classList.add('hidden'));
       document.getElementById('viewMatchDetail').classList.remove('hidden');
     }
 
     function renderCasinoGrid() {
       document.getElementById('casinoGrid').innerHTML = CASINO_GAMES.map((g) => `
-        <button onclick="openSlip('Casino','${g}','1.95')" class="bg-slate-900 text-amber-300 font-extrabold text-xs p-5 rounded-xl hover:bg-slate-800">${g}</button>
+        <button onclick="openSlip('Casino','${g.name}','1.95')" class="bg-gradient-to-br ${g.bg} text-white font-extrabold text-xs p-5 rounded-xl hover:brightness-110 flex flex-col items-center gap-2">
+          <span class="text-2xl">${g.icon}</span><span>${g.name}</span>
+        </button>
       `).join('');
     }
 
@@ -817,13 +1269,8 @@
       const pnl = Math.max(0, stake * (state.slip.odds - 1));
       document.getElementById('slipPnl').textContent = pnl.toFixed(2);
       const btn = document.getElementById('placeBetBtn');
-      if (pnl < 100) {
-        btn.disabled = true;
-        document.getElementById('slipRuleNote').textContent = 'Min 100 P/L required';
-      } else {
-        btn.disabled = false;
-        document.getElementById('slipRuleNote').textContent = 'Rule satisfied';
-      }
+      btn.disabled = pnl < 100;
+      document.getElementById('slipRuleNote').textContent = pnl < 100 ? 'Min 100 P/L required' : 'Rule satisfied';
     }
 
     function placePrediction() {
@@ -831,69 +1278,32 @@
       if (!u || !state.slip) return;
       const stake = parseFloat(document.getElementById('slipStake').value) || 0;
       const pnl = stake * (state.slip.odds - 1);
-      if (pnl < 100) { showToast('Minimum 100 coins profit/loss required'); return; }
-      if (u.balance < stake) { showToast('Insufficient balance'); return; }
-      u.balance -= stake;
+      if (pnl < 100 || u.balance < stake) { showToast('Check min P/L or balance'); return; }
+      if (u.role !== 'Admin') u.balance -= stake;
       state.history.unshift({ id: Date.now(), userId: u.id, market: state.slip.market, selection: state.slip.selection, stake, pnl: pnl.toFixed(2), status: 'Open' });
-      state.ledger.unshift({ time: new Date().toLocaleTimeString(), userId: u.id, type: `Bet Stake (${state.slip.market})`, amount: -stake });
       saveState();
       updateHeaderUI();
       closeSlip();
       showToast('Prediction placed');
     }
 
-    function openDepositModal() {
-      if (!currentUser()) { handleAuthClick(); return; }
-      document.getElementById('depositModal').classList.remove('hidden');
-    }
-
-    function openWithdrawModal() {
-      const u = currentUser();
-      if (!u) { handleAuthClick(); return; }
-      document.getElementById('withdrawCashable').textContent = u.balance.toFixed(2);
-      document.getElementById('withdrawModal').classList.remove('hidden');
-    }
-
-    function selectDepositMethod(m) { state.depositMethod = m; }
-    function addDepositAmt(v) {
-      const el = document.getElementById('depositAmount');
-      el.value = (parseFloat(el.value) || 0) + v;
-    }
-
-    function submitUserRequest(type) {
-      const u = currentUser();
-      if (!u) return;
-      const amt = type === 'Deposit'
-        ? parseFloat(document.getElementById('depositAmount').value) || 0
-        : parseFloat(document.getElementById('withdrawAmount').value) || 0;
-      if (amt <= 0) { showToast('Enter valid amount'); return; }
-      if (type === 'Withdraw' && u.balance < amt) { showToast('Insufficient balance'); return; }
-      state.approvals.unshift({
-        id: 'req_' + Date.now(),
-        userId: u.id,
-        type,
-        method: type === 'Deposit' ? state.depositMethod : document.getElementById('withdrawProvider').value,
-        amount: amt,
-        status: 'Pending',
-      });
-      saveState();
-      closeModal(type === 'Deposit' ? 'depositModal' : 'withdrawModal');
-      showToast(`${type} request sent to Agent for approval`);
-    }
-
     function renderPanel() {
       const u = currentUser();
       if (!u || u.role === 'User') return;
       document.getElementById('panelHeading').textContent = `${u.role} Panel (${u.id})`;
-      document.getElementById('panelPoolInfo').textContent = u.role === 'Admin' ? 'Pool: Unlimited' : `Agent Balance: ${u.balance.toFixed(2)}`;
-      const targets = state.users.filter((x) => u.role === 'Admin' ? x.id !== u.id : x.role === 'User');
+      document.getElementById('panelPoolInfo').textContent = u.role === 'Admin' ? 'Coins: Unlimited (∞)' : `Agent Coins: ${u.balance.toFixed(2)}`;
+      document.getElementById('hierarchyRuleText').textContent = u.role === 'Admin'
+        ? 'Admin Rule: Unlimited coins (∞). Admin sirf Agent ko coins deposit/withdraw kar sakta hai.'
+        : 'Agent Rule: Sirf Admin se mile coins hi Users ko Deposit/Withdraw kar sakte hain.';
+
+      const targets = state.users.filter((x) => u.role === 'Admin' ? x.role === 'Agent' : x.role === 'User');
       document.getElementById('targetAccountSelect').innerHTML = targets.map((t) => `<option value="${t.id}">${t.id} (${t.role}) — ${t.balance.toFixed(2)}</option>`).join('');
 
       const pending = state.approvals.filter((a) => a.status === 'Pending');
       document.getElementById('pendingApprovalsList').innerHTML = pending.length
         ? pending.map((a) => `
           <div class="flex items-center justify-between border rounded-lg p-2">
-            <div><strong>${a.userId}</strong> • ${a.type} ${a.amount.toFixed(2)} (${a.method})</div>
+            <div><strong>${a.userId}</strong> • ${a.type} ${a.amount.toFixed(2)}</div>
             <div class="flex gap-1.5">
               <button onclick="decideApproval('${a.id}', true)" class="bg-emerald-600 text-white px-2.5 py-1 rounded font-bold">Approve</button>
               <button onclick="decideApproval('${a.id}', false)" class="bg-rose-600 text-white px-2.5 py-1 rounded font-bold">Reject</button>
@@ -901,13 +1311,65 @@
           </div>
         `).join('')
         : '<div class="text-slate-400">No pending requests</div>';
+
+      const clientQuery = (document.getElementById('adminClientSearch')?.value || '').trim().toLowerCase();
+      const eventQuery = (document.getElementById('adminEventSearch')?.value || '').trim().toLowerCase();
+      const filteredUsers = state.users.filter((x) => !clientQuery || x.id.toLowerCase().includes(clientQuery) || x.role.toLowerCase().includes(clientQuery));
+      const filteredMatches = MOCK_MATCHES.filter((m) => !eventQuery || m.name.toLowerCase().includes(eventQuery) || m.sport.toLowerCase().includes(eventQuery));
+
+      document.getElementById('adminClientsList').innerHTML = `
+        <div class="space-y-4">
+          <div class="border rounded overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-900 text-white text-[11px]">
+                  <th class="py-2 px-3">User Name</th>
+                  <th class="py-2 px-3">CR</th>
+                  <th class="py-2 px-3">U st</th>
+                  <th class="py-2 px-3">B st</th>
+                  <th class="py-2 px-3">Exposure Limit</th>
+                  <th class="py-2 px-3">Account Type</th>
+                  <th class="py-2 px-3">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filteredUsers.map((x) => `
+                  <tr class="border-t hover:bg-slate-50">
+                    <td class="py-2 px-3 font-bold">${x.id}</td>
+                    <td class="py-2 px-3">${formatCoins(x.balance, x.role === 'Admin')}</td>
+                    <td class="py-2 px-3">${x.active !== false ? '☑' : '☐'}</td>
+                    <td class="py-2 px-3">${x.betActive !== false ? '☑' : '☐'}</td>
+                    <td class="py-2 px-3">${(x.exposureLimit || 0).toFixed(2)}</td>
+                    <td class="py-2 px-3">${x.role}</td>
+                    <td class="py-2 px-3">
+                      <div class="flex items-center gap-1 flex-wrap">
+                        <button type="button" onclick="openActionModal('D','${x.id}')" class="bg-slate-200 hover:bg-slate-300 px-1.5 py-0.5 rounded font-black text-[10px]">D</button>
+                        <button type="button" onclick="openActionModal('W','${x.id}')" class="bg-slate-200 hover:bg-slate-300 px-1.5 py-0.5 rounded font-black text-[10px]">W</button>
+                        <button type="button" onclick="openActionModal('L','${x.id}')" class="bg-slate-200 hover:bg-slate-300 px-1.5 py-0.5 rounded font-black text-[10px]">L</button>
+                        <button type="button" onclick="openActionModal('C','${x.id}')" class="bg-slate-200 hover:bg-slate-300 px-1.5 py-0.5 rounded font-black text-[10px]">C</button>
+                        <button type="button" onclick="openActionModal('P','${x.id}')" class="bg-slate-200 hover:bg-slate-300 px-1.5 py-0.5 rounded font-black text-[10px]">P</button>
+                        <button type="button" onclick="openActionModal('S','${x.id}')" class="bg-slate-200 hover:bg-slate-300 px-1.5 py-0.5 rounded font-black text-[10px]">S</button>
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="border rounded-lg p-2.5">
+            <div class="font-black mb-1.5">Events (${filteredMatches.length})</div>
+            ${filteredMatches.map((m) => `<div class="flex justify-between py-1 border-b last:border-b-0"><span>${m.name}</span><span class="text-slate-500">${m.sport}</span></div>`).join('')}
+          </div>
+        </div>
+      `;
     }
 
     function createAccountFromPanel() {
+      const actor = currentUser();
       const id = document.getElementById('newUserId').value.trim().toLowerCase();
       const password = document.getElementById('newUserPass').value.trim() || '123456';
       if (!id || state.users.some((u) => u.id === id)) { showToast('Invalid or duplicate ID'); return; }
-      state.users.push({ id, password, role: 'User', balance: 0 });
+      state.users.push({ id, password, role: 'User', balance: 0, exposureLimit: 0, active: true, betActive: true, uplineId: actor?.id || 'agent01' });
       saveState();
       renderPanel();
       showToast(`Created ${id} with 0.00 coins`);
@@ -918,7 +1380,9 @@
       const targetId = document.getElementById('targetAccountSelect').value;
       const amt = parseFloat(document.getElementById('transferAmountInput').value) || 0;
       const target = state.users.find((u) => u.id === targetId);
-      if (!actor || !target || amt <= 0) return;
+      const check = canActorTransfer(actor, target, type);
+      if (!check.ok) { showToast(check.msg); return; }
+      if (amt <= 0) { showToast('Enter valid amount'); return; }
 
       if (type === 'Deposit') {
         if (actor.role === 'Agent' && actor.balance < amt) { showToast('Insufficient Agent balance'); return; }
@@ -941,7 +1405,6 @@
       const req = state.approvals.find((a) => a.id === reqId);
       const user = req ? state.users.find((u) => u.id === req.userId) : null;
       if (!actor || !req || !user || req.status !== 'Pending') return;
-
       if (approved) {
         if (req.type === 'Deposit') {
           if (actor.role === 'Agent' && actor.balance < req.amount) { showToast('Insufficient Agent balance'); return; }
@@ -953,7 +1416,6 @@
           if (actor.role === 'Agent') actor.balance += req.amount;
         }
         req.status = 'Approved';
-        state.ledger.unshift({ time: new Date().toLocaleTimeString(), userId: user.id, type: `${req.type} Approved (${actor.id})`, amount: req.type === 'Deposit' ? req.amount : -req.amount });
       } else {
         req.status = 'Rejected';
       }
@@ -976,17 +1438,17 @@
 
     function openProfileDrawer() {
       const u = currentUser();
-      document.getElementById('drawerUserTitle').textContent = u ? `${u.id} (${u.role})` : 'Guest';
-      document.getElementById('drawerBal').textContent = u ? u.balance.toFixed(2) : '0.00';
-      document.getElementById('drawerExp').textContent = document.getElementById('expDisplay').textContent;
-      document.getElementById('profileDrawer').classList.remove('hidden');
+      showToast(u ? `${u.id} (${u.role}) • Bal: ${u.role === 'Admin' ? '∞' : u.balance.toFixed(2)}` : 'Guest — Click Demo or Login');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       loadState();
       updateHeaderUI();
       renderMatchesList();
+      syncPortalMode();
     });
+    window.addEventListener('hashchange', syncPortalMode);
   </script>
 </body>
 </html>
+```
